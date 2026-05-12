@@ -37,15 +37,54 @@ if (IS_DEV) {
 
 const USER_DATA_DIR = path.join(__dirname, '..', 'user_data')
 const DATA_FILE = path.join(USER_DATA_DIR, 'rms-data.json')
+const DEBUG_FILE = path.join(USER_DATA_DIR, 'runtime-debug.json')
 
 if (!fs.existsSync(USER_DATA_DIR)) {
   fs.mkdirSync(USER_DATA_DIR, { recursive: true })
 }
 
+function stripBom(text: string): string {
+  return text.replace(/^\uFEFF/, '')
+}
+
 function loadData(): string | null {
   try {
     if (fs.existsSync(DATA_FILE)) {
-      return fs.readFileSync(DATA_FILE, 'utf-8')
+      const raw = stripBom(fs.readFileSync(DATA_FILE, 'utf-8'))
+      try {
+        const parsed = JSON.parse(raw)
+        fs.writeFileSync(
+          DEBUG_FILE,
+          JSON.stringify(
+            {
+              stage: 'main-load',
+              timestamp: new Date().toISOString(),
+              dataFile: DATA_FILE,
+              softwareCount: parsed?.softwareList?.length ?? null,
+              currentSoftwareId: parsed?.currentSoftwareId ?? null,
+            },
+            null,
+            2
+          ),
+          'utf-8'
+        )
+      } catch (e) {
+        fs.writeFileSync(
+          DEBUG_FILE,
+          JSON.stringify(
+            {
+              stage: 'main-load-parse-failed',
+              timestamp: new Date().toISOString(),
+              dataFile: DATA_FILE,
+              error: e instanceof Error ? e.message : String(e),
+            },
+            null,
+            2
+          ),
+          'utf-8'
+        )
+      }
+      return raw
     }
   } catch (e) {
     console.error('Failed to load data:', e)
@@ -55,7 +94,7 @@ function loadData(): string | null {
 
 function saveData(data: string): void {
   try {
-    fs.writeFileSync(DATA_FILE, data, 'utf-8')
+    fs.writeFileSync(DATA_FILE, stripBom(data), 'utf-8')
   } catch (e) {
     console.error('Failed to save data:', e)
   }
@@ -67,6 +106,14 @@ ipcMain.handle('load-data', () => {
 
 ipcMain.handle('save-data', (_, data: string) => {
   saveData(data)
+})
+
+ipcMain.handle('debug-log', (_, payload: string) => {
+  try {
+    fs.writeFileSync(DEBUG_FILE, payload, 'utf-8')
+  } catch (e) {
+    console.error('Failed to write debug log:', e)
+  }
 })
 
 let win: BrowserWindow | null = null

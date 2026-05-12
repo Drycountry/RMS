@@ -14,6 +14,10 @@ const app = createApp(App)
 const pinia = createPinia()
 let canPersistData = false
 
+function parseAppDataText(text: string) {
+  return JSON.parse(text.replace(/^\uFEFF/, ''))
+}
+
 app.use(pinia)
 app.use(ElementPlus)
 app.use(router)
@@ -31,7 +35,15 @@ async function loadData() {
     if (ipcRenderer?.invoke) {
       const savedData = await ipcRenderer.invoke('load-data')
       if (savedData) {
-        store.setData(JSON.parse(savedData))
+        const parsed = parseAppDataText(savedData)
+        store.setData(parsed)
+        await ipcRenderer.invoke('debug-log', JSON.stringify({
+          stage: 'renderer-load',
+          timestamp: new Date().toISOString(),
+          softwareCount: parsed?.softwareList?.length ?? null,
+          currentSoftwareId: parsed?.currentSoftwareId ?? null,
+          renderedSoftwareCount: store.data.softwareList.length,
+        }, null, 2))
         canPersistData = true
       }
       return
@@ -39,7 +51,8 @@ async function loadData() {
 
     const response = await fetch(browserSeedDataUrl, { cache: 'no-store' })
     if (response.ok) {
-      store.setData(await response.json())
+      const parsed = parseAppDataText(await response.text())
+      store.setData(parsed)
       canPersistData = true
     }
   } catch (e) {

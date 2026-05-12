@@ -334,7 +334,9 @@ $json.traces.requirementConfigTest = Add-TraceUnique $json.traces.requirementCon
 $json.traces.taskSystemTest = Add-TraceUnique $json.traces.taskSystemTest ($systemTests | ForEach-Object { @{ sourceId=$_.taskId; targetId=$_.id } })
 
 $json.currentSoftwareId = 'SW-0002'
-$json | ConvertTo-Json -Depth 100 -Compress | Set-Content $dataPath -Encoding UTF8
+$jsonText = $json | ConvertTo-Json -Depth 100 -Compress
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText($dataPath, $jsonText, $utf8NoBom)
 
 $summary = [ordered]@{
   'SW-0002 tasks' = @($json.tasks | Where-Object { $_.softwareId -eq 'SW-0002' }).Count
