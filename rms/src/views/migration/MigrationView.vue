@@ -1,7 +1,9 @@
 <template>
-  <div class="migration-view">
-    <div class="page-header">
-      <h2>数据迁移</h2>
+  <div class="migration-view page-shell">
+    <div class="workspace-toolbar">
+      <div class="workspace-toolbar__title">
+        <h2 class="workspace-toolbar__headline">数据迁移</h2>
+      </div>
     </div>
 
     <el-alert
@@ -120,17 +122,6 @@ function handleReset() {
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-}
-
 .card-header {
   font-weight: bold;
 }

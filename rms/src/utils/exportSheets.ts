@@ -18,13 +18,24 @@ export const EXPORT_OPTIONS = [
 function buildTraceSheetRows(
   rowLabel: [string, string],
   rowItems: Array<{ id: string; name: string }>,
-  columnItems: Array<{ id: string }>,
+  columnItems: Array<{ id: string; name: string }>,
   traces: Array<{ sourceId: string; targetId: string }>,
   rowPrefix: string,
   columnPrefix: string,
   includeCount = true
 ) {
-  const header = [rowLabel[0], rowLabel[1], ...columnItems.map(item => getScopedDisplayId(columnItems, item.id, columnPrefix))]
+  const idHeader = [
+    rowLabel[0],
+    rowLabel[1],
+    ...columnItems.map(item => getScopedDisplayId(columnItems, item.id, columnPrefix)),
+    ...(includeCount ? ['关联数量'] : [])
+  ]
+  const nameHeader = [
+    '',
+    '',
+    ...columnItems.map(item => item.name),
+    ...(includeCount ? [''] : [])
+  ]
   const rows = rowItems.map(item => ([
     getScopedDisplayId(rowItems, item.id, rowPrefix),
     item.name,
@@ -32,7 +43,7 @@ function buildTraceSheetRows(
     ...(includeCount ? [String(traces.filter(trace => trace.sourceId === item.id).length)] : [])
   ]))
 
-  return [header, ...rows]
+  return [idHeader, nameHeader, ...rows]
 }
 
 function highlightUnlinkedTaskColumns(

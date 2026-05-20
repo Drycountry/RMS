@@ -1,7 +1,9 @@
 <template>
-  <div class="export-view">
-    <div class="page-header">
-      <h2>数据导出</h2>
+  <div class="export-view page-shell">
+    <div class="workspace-toolbar">
+      <div class="workspace-toolbar__title">
+        <h2 class="workspace-toolbar__headline">数据导出</h2>
+      </div>
     </div>
 
     <el-alert
@@ -69,17 +71,6 @@ function handleExport() {
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-}
-
 .card-header {
   font-weight: bold;
 }

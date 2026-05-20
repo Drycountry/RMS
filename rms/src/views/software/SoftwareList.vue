@@ -1,21 +1,27 @@
 <template>
-  <div class="software-list">
-    <div class="page-header">
-      <h2>软件</h2>
-      <el-button type="primary" @click="handleAdd">新增软件</el-button>
+  <div class="software-list page-shell">
+    <div class="workspace-toolbar">
+      <div class="workspace-toolbar__title">
+        <h2 class="workspace-toolbar__headline">软件</h2>
+      </div>
+      <div class="workspace-toolbar__actions">
+        <el-button type="primary" @click="handleAdd">新增软件</el-button>
+      </div>
     </div>
 
-    <el-table :data="softwareList" border style="width: 100%">
-      <el-table-column prop="id" label="ID" width="120" />
-      <el-table-column prop="name" label="软件名称" />
-      <el-table-column prop="code" label="代号" />
-      <el-table-column label="操作" width="180">
-        <template #default="scope">
-          <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
-          <el-button size="small" type="danger" @click="handleDelete(scope.row)">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+    <div class="table-surface">
+      <el-table :data="softwareList" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
+        <el-table-column prop="id" label="ID" />
+        <el-table-column prop="name" label="软件名称" />
+        <el-table-column prop="code" label="代号" />
+        <el-table-column label="操作">
+          <template #default="scope">
+            <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button size="small" type="danger" @click="handleDelete(scope.row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
 
     <el-dialog
       v-model="dialogVisible"
@@ -124,14 +130,4 @@ function handleDelete(row: Software) {
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-}
 </style>

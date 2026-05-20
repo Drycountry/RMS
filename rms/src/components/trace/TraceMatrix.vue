@@ -1,7 +1,9 @@
 <template>
-  <div class="trace-view">
-    <div class="page-header">
-      <h2>{{ title }}</h2>
+  <div class="trace-view page-shell">
+    <div class="workspace-toolbar">
+      <div class="workspace-toolbar__title">
+        <h2 class="workspace-toolbar__headline">{{ title }}</h2>
+      </div>
     </div>
 
     <el-alert
@@ -22,47 +24,44 @@
         </el-tag>
       </div>
 
-      <el-table
-        :data="matrixRows"
-        border
-        style="width: 100%; margin-top: 20px; overflow-x: auto;"
-        :cell-class-name="getCellClassName"
-        :header-cell-class-name="getHeaderCellClassName"
-      >
-        <el-table-column :prop="sourceNameKey" :label="targetLabel" :width="sourceColumnWidth" fixed>
-          <template #default="scope">
-            <div class="source-cell">
-              <span class="source-name-label">{{ scope.row[sourceNameKey] }}</span>
-              <el-tag size="small" type="info" class="source-count-tag">
-                {{ getTargetCount(scope.row[sourceIdKey]) }}{{ sourceCountLabel }}
-              </el-tag>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-for="(target, index) in targetItems"
-          :key="target.id"
-          :width="targetColumnWidths[index]"
-          align="center"
-        >
-          <template #header>
-            <el-tooltip :content="target.id" placement="top">
-              <span class="target-header-label">{{ target.name }}</span>
-            </el-tooltip>
-          </template>
-          <template #default="scope">
-            <el-checkbox
-              :model-value="isTraced(scope.row[sourceIdKey], target.id)"
-              @change="toggle(scope.row[sourceIdKey], target.id)"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column v-if="showCountColumn" :label="`关联${sourceCountLabel}`" width="120" fixed="right">
-          <template #default="scope">
-            <el-tag size="small">{{ getTargetCount(scope.row[sourceIdKey]) }}</el-tag>
-          </template>
-        </el-table-column>
-      </el-table>
+      <div class="table-surface">
+          <el-table
+            :data="matrixRows"
+            table-layout="auto"
+            :fit="false"
+            border
+            style="width: max-content; min-width: 100%;"
+            :header-cell-class-name="getHeaderCellClassName"
+          >
+            <el-table-column :prop="sourceNameKey" :label="targetLabel">
+              <template #default="scope">
+                <div class="source-cell">
+                  <span class="source-name-label">{{ scope.row[sourceNameKey] }}</span>
+                  <el-tag size="small" type="info" class="source-count-tag">
+                    {{ getTargetCount(scope.row[sourceIdKey]) }}{{ sourceCountLabel }}
+                  </el-tag>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-for="target in targetItems"
+              :key="target.id"
+              align="center"
+            >
+              <template #header>
+                <el-tooltip :content="target.id" placement="top">
+                  <span class="target-header-label">{{ target.name }}</span>
+                </el-tooltip>
+              </template>
+              <template #default="scope">
+                <el-checkbox
+                  :model-value="isTraced(scope.row[sourceIdKey], target.id)"
+                  @change="toggle(scope.row[sourceIdKey], target.id)"
+                />
+              </template>
+            </el-table-column>
+          </el-table>
+      </div>
     </template>
   </div>
 </template>
@@ -87,27 +86,11 @@ const props = defineProps<{
   sourceNameKey: string
   sourceMissingText: string
   targetMissingText: string
-  showCountColumn?: boolean
-  highlightTraceCells?: boolean
 }>()
 
 const emit = defineEmits<{
   toggle: [sourceId: string, targetId: string]
 }>()
-
-const showCountColumn = computed(() => props.showCountColumn ?? false)
-
-const targetColumnWidths = computed(() => {
-  return props.targetItems.map(item => Math.max(50, (item.id.length + item.name.length) * 12))
-})
-
-const sourceColumnWidth = computed(() => {
-  const maxNameWidth = props.sourceItems.reduce((max, item) => {
-    return Math.max(max, item.name.length * 14)
-  }, 0)
-
-  return Math.max(220, Math.min(520, maxNameWidth + 120))
-})
 
 const matrixRows = computed(() => {
   return props.sourceItems.map(item => ({
@@ -140,20 +123,6 @@ function getTargetCount(sourceId: string): number {
   return props.traces.filter(trace => trace.sourceId === sourceId).length
 }
 
-function getCellClassName({ row, columnIndex }: { row: Record<string, string>; columnIndex: number }) {
-  if (props.highlightTraceCells !== true) return ''
-  if (columnIndex < 1 || columnIndex > props.targetItems.length) return ''
-  const targetIndex = columnIndex - 1
-  if (targetIndex >= props.targetItems.length) return ''
-  const targetId = props.targetItems[targetIndex]?.id
-  if (!targetId) return ''
-  const sourceId = row[props.sourceIdKey]
-  if (!isTraced(sourceId, targetId)) {
-    return 'untraced-cell'
-  }
-  return ''
-}
-
 function getHeaderCellClassName({ columnIndex }: { columnIndex: number }) {
   if (columnIndex < 1 || columnIndex > props.targetItems.length) return ''
   const targetIndex = columnIndex - 1
@@ -164,21 +133,11 @@ function getHeaderCellClassName({ columnIndex }: { columnIndex: number }) {
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.page-header h2 {
-  margin: 0;
-}
-
 .stats-info {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .source-cell {
@@ -190,11 +149,7 @@ function getHeaderCellClassName({ columnIndex }: { columnIndex: number }) {
 
 .source-name-label {
   display: inline-block;
-  flex: 1;
-  min-width: 0;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .source-count-tag {
@@ -203,16 +158,13 @@ function getHeaderCellClassName({ columnIndex }: { columnIndex: number }) {
 
 .target-header-label {
   display: inline-block;
-  max-width: 100%;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   cursor: help;
 }
 
 :deep(.untraced-target-header) {
-  background-color: #f9dedc !important;
-  color: #8c1d18;
+  background-color: var(--md-primary-container) !important;
+  color: var(--md-on-primary-container);
   font-weight: 700;
 }
 </style>

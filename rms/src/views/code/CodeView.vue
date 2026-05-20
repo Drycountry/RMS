@@ -1,5 +1,5 @@
 <template>
-  <div class="code-view">
+  <div class="code-view page-shell">
     <el-alert
       v-if="!currentSoftwareId"
       title="请先选择软件"
@@ -9,27 +9,33 @@
     />
 
     <template v-else>
-      <div class="page-header">
-        <h2>代码单元</h2>
-        <el-button type="primary" @click="showAddDialog" :disabled="!currentSoftwareId">新增</el-button>
+      <div class="workspace-toolbar">
+        <div class="workspace-toolbar__title">
+          <h2 class="workspace-toolbar__headline">代码单元</h2>
+        </div>
+        <div class="workspace-toolbar__actions">
+          <el-button type="primary" @click="showAddDialog" :disabled="!currentSoftwareId">新增</el-button>
+        </div>
       </div>
-      <el-table :data="codeUnits" border style="width: 100%">
-        <el-table-column prop="id" label="ID" width="150" />
-        <el-table-column prop="name" label="代码单元名称" />
-        <el-table-column label="关联详设单元" :width="unitColumnWidth">
-          <template #default="scope">
-            <span :class="{ 'cell-warning': !scope.row.designUnitId }">
-              {{ getUnitName(scope.row.designUnitId) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="180">
-          <template #default="scope">
-            <el-button size="small" @click="editItem(scope.row)">编辑</el-button>
-            <el-button size="small" type="danger" @click="deleteItem(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <div class="table-surface">
+          <el-table :data="codeUnits" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
+            <el-table-column prop="id" label="ID" />
+            <el-table-column prop="name" label="代码单元名称" />
+            <el-table-column label="关联详设单元">
+              <template #default="scope">
+                <span :class="{ 'cell-warning': !scope.row.designUnitId }">
+                  {{ getUnitName(scope.row.designUnitId) }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作">
+              <template #default="scope">
+                <el-button size="small" @click="editItem(scope.row)">编辑</el-button>
+                <el-button size="small" type="danger" @click="deleteItem(scope.row)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+      </div>
     </template>
 
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
@@ -73,19 +79,6 @@ const currentSoftwareId = computed(() => data.value.currentSoftwareId)
 const modules = computed(() => data.value.modules.filter(m => m.softwareId === data.value.currentSoftwareId))
 const units = computed(() => data.value.units.filter(u => u.softwareId === data.value.currentSoftwareId))
 const codeUnits = computed(() => data.value.codeUnits.filter(c => c.softwareId === data.value.currentSoftwareId))
-
-const unitColumnWidth = computed(() => {
-  let maxWidth = 120
-  codeUnits.value.forEach(codeUnit => {
-    const unit = units.value.find(u => u.id === codeUnit.designUnitId)
-    if (unit) {
-      const text = `${unit.id} ${unit.name}`
-      const width = text.length * 12 + 20
-      if (width > maxWidth) maxWidth = width
-    }
-  })
-  return maxWidth
-})
 
 const filteredUnits = computed(() => {
   if (!form.value.moduleId) return []
@@ -169,21 +162,11 @@ function deleteItem(row: any) {
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-}
-
 .cell-warning {
-  background-color: #e6a23c;
-  color: white;
+  background-color: var(--md-primary-container);
+  color: var(--md-on-primary-container);
   padding: 4px 8px;
-  border-radius: 4px;
+  border-radius: 999px;
+  font-weight: 600;
 }
 </style>

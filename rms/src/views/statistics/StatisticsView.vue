@@ -1,7 +1,9 @@
 <template>
-  <div class="statistics-view">
-    <div class="page-header">
-      <h2>统计</h2>
+  <div class="statistics-view page-shell">
+    <div class="workspace-toolbar">
+      <div class="workspace-toolbar__title">
+        <h2 class="workspace-toolbar__headline">统计</h2>
+      </div>
     </div>
 
     <el-alert
@@ -13,17 +15,19 @@
     />
 
     <template v-else>
-      <div class="statistics-cards">
+      <div class="stat-grid">
         <el-card class="stat-card">
           <template #header>
             <div class="card-header">
               <span>实现状态统计</span>
             </div>
           </template>
-          <el-table :data="statusStats" border size="small">
-            <el-table-column prop="status" label="状态" />
-            <el-table-column prop="count" label="数量" />
-          </el-table>
+          <div class="table-surface">
+            <el-table :data="statusStats" table-layout="auto" :fit="false" border size="small" style="width: max-content; min-width: 100%">
+              <el-table-column prop="status" label="状态" />
+              <el-table-column prop="count" label="数量" />
+            </el-table>
+          </div>
         </el-card>
 
         <el-card class="stat-card">
@@ -32,22 +36,26 @@
               <span>优先级统计</span>
             </div>
           </template>
-          <el-table :data="priorityStats" border size="small">
-            <el-table-column prop="priority" label="优先级" />
-            <el-table-column prop="count" label="数量" />
-          </el-table>
+          <div class="table-surface">
+            <el-table :data="priorityStats" table-layout="auto" :fit="false" border size="small" style="width: max-content; min-width: 100%">
+              <el-table-column prop="priority" label="优先级" />
+              <el-table-column prop="count" label="数量" />
+            </el-table>
+          </div>
         </el-card>
 
-        <el-card class="stat-card wide">
+        <el-card class="stat-card stat-grid__wide">
           <template #header>
             <div class="card-header">
               <span>需求情况统计</span>
             </div>
           </template>
-          <el-table :data="requirementStats" border size="small">
-            <el-table-column prop="item" label="项目" />
-            <el-table-column prop="value" label="数值" />
-          </el-table>
+          <div class="table-surface">
+            <el-table :data="requirementStats" table-layout="auto" :fit="false" border size="small" style="width: max-content; min-width: 100%">
+              <el-table-column prop="item" label="项目" />
+              <el-table-column prop="value" label="数值" />
+            </el-table>
+          </div>
         </el-card>
       </div>
     </template>
@@ -97,34 +105,18 @@ const requirementStats = computed(() => {
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-}
-
-.statistics-cards {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
 .stat-card {
-  flex: 1;
-  min-width: 250px;
+  min-height: 0;
 }
 
-.stat-card.wide {
-  flex: 2;
-  min-width: 400px;
+.stat-card :deep(.el-card__body) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
 }
 
 .card-header {
-  font-weight: bold;
+  font-weight: 600;
 }
 </style>

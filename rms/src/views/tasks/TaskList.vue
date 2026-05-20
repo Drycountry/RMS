@@ -1,10 +1,14 @@
 <template>
-  <div class="task-list">
-    <div class="page-header">
-      <h2>任务</h2>
-      <el-button type="primary" @click="handleAdd" :disabled="!currentSoftwareId">
-        新增
-      </el-button>
+  <div class="task-list page-shell">
+    <div class="workspace-toolbar">
+      <div class="workspace-toolbar__title">
+        <h2 class="workspace-toolbar__headline">任务</h2>
+      </div>
+      <div class="workspace-toolbar__actions">
+        <el-button type="primary" @click="handleAdd" :disabled="!currentSoftwareId">
+          新增
+        </el-button>
+      </div>
     </div>
 
     <el-alert
@@ -16,33 +20,35 @@
     />
 
     <template v-else>
-        <el-table :data="tasks" border style="width: 100%; margin-top: 20px;" :row-class-name="tableRowClassName">
-          <el-table-column label="ID" width="120">
+      <div class="table-surface">
+        <el-table :data="tasks" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%;" :row-class-name="tableRowClassName">
+          <el-table-column label="ID">
             <template #default="scope">
               {{ getDisplayTaskId(scope.row.id) }}
             </template>
           </el-table-column>
-        <el-table-column prop="name" label="任务名称" min-width="150" />
-        <el-table-column prop="source" label="来源" width="100" />
-        <el-table-column prop="requirementType" label="需求类型" width="100" />
-        <el-table-column prop="priority" label="优先级" width="80" />
-        <el-table-column prop="status" label="实现状态" width="100" />
-        <el-table-column prop="createDate" label="创建日期" width="120" />
-        <el-table-column prop="lastChangeDate" label="最近变更日期" width="120" />
-        <el-table-column prop="isInitial" label="是否初始需求" width="120">
+        <el-table-column prop="name" label="任务名称" />
+        <el-table-column prop="source" label="来源" />
+        <el-table-column prop="requirementType" label="需求类型" />
+        <el-table-column prop="priority" label="优先级" />
+        <el-table-column prop="status" label="实现状态" />
+        <el-table-column prop="createDate" label="创建日期" />
+        <el-table-column prop="lastChangeDate" label="最近变更日期" />
+        <el-table-column prop="isInitial" label="是否初始需求">
           <template #default="scope">
             {{ scope.row.isInitial ? '是' : '否' }}
           </template>
         </el-table-column>
-        <el-table-column prop="changeStatus" label="变更情况" width="80" />
-        <el-table-column prop="modifyCount" label="修改次数" width="80" />
-        <el-table-column label="操作" width="180" fixed="right">
+        <el-table-column prop="changeStatus" label="变更情况" />
+        <el-table-column prop="modifyCount" label="修改次数" />
+        <el-table-column label="操作">
           <template #default="scope">
             <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="danger" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
-      </el-table>
+        </el-table>
+      </div>
     </template>
 
     <el-dialog
@@ -305,19 +311,8 @@ function tableRowClassName({ row }: { row: SoftwareTask }) {
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-}
-
 :deep(.highlight-row) {
-  background-color: #409eff !important;
-  color: white;
+  background-color: var(--md-primary-container) !important;
+  color: var(--md-on-primary-container);
 }
 </style>

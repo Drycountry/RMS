@@ -1,5 +1,5 @@
 <template>
-  <div class="units-view">
+  <div class="units-view page-shell">
     <el-alert
       v-if="!currentSoftwareId"
       title="请先选择软件"
@@ -9,25 +9,31 @@
     />
 
     <template v-else>
-      <div class="page-header">
-        <h2>详设单元</h2>
-        <el-button type="primary" @click="showAddDialog" :disabled="!currentSoftwareId">新增</el-button>
+      <div class="workspace-toolbar">
+        <div class="workspace-toolbar__title">
+          <h2 class="workspace-toolbar__headline">详设单元</h2>
+        </div>
+        <div class="workspace-toolbar__actions">
+          <el-button type="primary" @click="showAddDialog" :disabled="!currentSoftwareId">新增</el-button>
+        </div>
       </div>
-      <el-table :data="units" border style="width: 100%">
-        <el-table-column prop="id" label="ID" width="150" />
-        <el-table-column prop="name" label="单元名称" />
-        <el-table-column prop="moduleId" label="关联概设模块" :width="moduleColumnWidth">
-          <template #default="scope">
-            {{ getModuleName(scope.row.moduleId) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="180">
-          <template #default="scope">
-            <el-button size="small" @click="editItem(scope.row)">编辑</el-button>
-            <el-button size="small" type="danger" @click="deleteItem(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <div class="table-surface">
+          <el-table :data="units" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
+            <el-table-column prop="id" label="ID" />
+            <el-table-column prop="name" label="单元名称" />
+            <el-table-column prop="moduleId" label="关联概设模块">
+              <template #default="scope">
+                {{ getModuleName(scope.row.moduleId) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="操作">
+              <template #default="scope">
+                <el-button size="small" @click="editItem(scope.row)">编辑</el-button>
+                <el-button size="small" type="danger" @click="deleteItem(scope.row)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+      </div>
     </template>
 
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
@@ -64,19 +70,6 @@ const { data } = storeToRefs(store)
 const currentSoftwareId = computed(() => data.value.currentSoftwareId)
 const modules = computed(() => data.value.modules.filter(m => m.softwareId === data.value.currentSoftwareId))
 const units = computed(() => data.value.units.filter(u => u.softwareId === data.value.currentSoftwareId))
-
-const moduleColumnWidth = computed(() => {
-  let maxWidth = 120
-  units.value.forEach(unit => {
-    const mod = modules.value.find(m => m.id === unit.moduleId)
-    if (mod) {
-      const text = `${mod.id} ${mod.name}`
-      const width = text.length * 12 + 20
-      if (width > maxWidth) maxWidth = width
-    }
-  })
-  return maxWidth
-})
 
 const dialogVisible = ref(false)
 const isEdit = ref(false)
@@ -141,14 +134,4 @@ function deleteItem(row: any) {
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-}
 </style>

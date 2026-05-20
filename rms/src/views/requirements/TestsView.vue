@@ -1,7 +1,9 @@
 <template>
-  <div class="test-view">
-    <div class="page-header">
-      <h2>测试</h2>
+  <div class="test-view page-shell">
+    <div class="workspace-toolbar">
+      <div class="workspace-toolbar__title">
+        <h2 class="workspace-toolbar__headline">测试</h2>
+      </div>
     </div>
 
     <el-alert
@@ -13,63 +15,81 @@
     />
 
     <template v-else>
+      <div class="tabs-surface">
       <el-tabs v-model="activeTab">
         <el-tab-pane label="单测用例" name="unitTests">
-          <el-button type="primary" size="small" @click="showAddDialog('unitTest')" style="margin-bottom: 10px;">新增单元测试</el-button>
-          <el-table :data="unitTests" border style="width: 100%">
-            <el-table-column prop="id" label="ID" width="150" />
-            <el-table-column prop="name" label="测试用例名称" />
-            <el-table-column label="操作" width="180">
-              <template #default="scope">
-                <el-button size="small" @click="editItem('unitTest', scope.row)">编辑</el-button>
-                <el-button size="small" type="danger" @click="deleteItem('unitTest', scope.row)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
+          <div class="tab-pane-shell">
+            <el-button type="primary" size="small" @click="showAddDialog('unitTest')">新增单元测试</el-button>
+            <div class="table-surface">
+              <el-table :data="unitTests" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
+                <el-table-column prop="id" label="ID" />
+                <el-table-column prop="name" label="测试用例名称" />
+                <el-table-column label="操作">
+                  <template #default="scope">
+                    <el-button size="small" @click="editItem('unitTest', scope.row)">编辑</el-button>
+                    <el-button size="small" type="danger" @click="deleteItem('unitTest', scope.row)">删除</el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </div>
         </el-tab-pane>
 
         <el-tab-pane label="单元集成测试用例" name="integrationTests">
-          <el-button type="primary" size="small" @click="showAddDialog('integrationTest')" style="margin-bottom: 10px;">新增集成测试</el-button>
-          <el-table :data="integrationTests" border style="width: 100%">
-            <el-table-column prop="id" label="ID" width="150" />
-            <el-table-column prop="name" label="测试用例名称" />
-            <el-table-column label="操作" width="180">
-              <template #default="scope">
-                <el-button size="small" @click="editItem('integrationTest', scope.row)">编辑</el-button>
-                <el-button size="small" type="danger" @click="deleteItem('integrationTest', scope.row)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
+          <div class="tab-pane-shell">
+            <el-button type="primary" size="small" @click="showAddDialog('integrationTest')">新增集成测试</el-button>
+            <div class="table-surface">
+              <el-table :data="integrationTests" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
+                <el-table-column prop="id" label="ID" />
+                <el-table-column prop="name" label="测试用例名称" />
+                <el-table-column label="操作">
+                  <template #default="scope">
+                    <el-button size="small" @click="editItem('integrationTest', scope.row)">编辑</el-button>
+                    <el-button size="small" type="danger" @click="deleteItem('integrationTest', scope.row)">删除</el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </div>
         </el-tab-pane>
 
         <el-tab-pane label="配置项测试用例" name="configTests">
-          <el-button type="primary" size="small" @click="showAddDialog('configTest')" style="margin-bottom: 10px;">新增配置项测试</el-button>
-          <el-table :data="configTests" border style="width: 100%">
-            <el-table-column prop="id" label="ID" width="150" />
-            <el-table-column prop="name" label="测试用例名称" />
-            <el-table-column label="操作" width="180">
-              <template #default="scope">
-                <el-button size="small" @click="editItem('configTest', scope.row)">编辑</el-button>
-                <el-button size="small" type="danger" @click="deleteItem('configTest', scope.row)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
+          <div class="tab-pane-shell">
+            <el-button type="primary" size="small" @click="showAddDialog('configTest')">新增配置项测试</el-button>
+            <div class="table-surface">
+              <el-table :data="configTests" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
+                <el-table-column prop="id" label="ID" />
+                <el-table-column prop="name" label="测试用例名称" />
+                <el-table-column label="操作">
+                  <template #default="scope">
+                    <el-button size="small" @click="editItem('configTest', scope.row)">编辑</el-button>
+                    <el-button size="small" type="danger" @click="deleteItem('configTest', scope.row)">删除</el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </div>
         </el-tab-pane>
 
         <el-tab-pane label="系统测试用例" name="systemTests">
-          <el-button type="primary" size="small" @click="showAddDialog('systemTest')" style="margin-bottom: 10px;">新增系统测试</el-button>
-          <el-table :data="systemTests" border style="width: 100%">
-            <el-table-column prop="id" label="ID" width="150" />
-            <el-table-column prop="name" label="测试用例名称" />
-            <el-table-column label="操作" width="180">
-              <template #default="scope">
-                <el-button size="small" @click="editItem('systemTest', scope.row)">编辑</el-button>
-                <el-button size="small" type="danger" @click="deleteItem('systemTest', scope.row)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
+          <div class="tab-pane-shell">
+            <el-button type="primary" size="small" @click="showAddDialog('systemTest')">新增系统测试</el-button>
+            <div class="table-surface">
+              <el-table :data="systemTests" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
+                <el-table-column prop="id" label="ID" />
+                <el-table-column prop="name" label="测试用例名称" />
+                <el-table-column label="操作">
+                  <template #default="scope">
+                    <el-button size="small" @click="editItem('systemTest', scope.row)">编辑</el-button>
+                    <el-button size="small" type="danger" @click="deleteItem('systemTest', scope.row)">删除</el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </div>
         </el-tab-pane>
       </el-tabs>
+      </div>
     </template>
 
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
@@ -197,14 +217,35 @@ function deleteItem(type: string, row: any) {
 </script>
 
 <style scoped>
-.page-header {
+.tabs-surface {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
+  flex-direction: column;
 }
 
-.page-header h2 {
-  margin: 0;
+.tab-pane-shell {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:deep(.el-tabs) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+:deep(.el-tabs__content) {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+:deep(.el-tab-pane) {
+  height: 100%;
 }
 </style>

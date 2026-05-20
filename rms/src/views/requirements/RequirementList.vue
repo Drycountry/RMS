@@ -1,10 +1,14 @@
 <template>
-  <div class="requirement-list">
-    <div class="page-header">
-      <h2>需求</h2>
-      <el-button type="primary" @click="handleAdd" :disabled="!currentSoftwareId">
-        新增
-      </el-button>
+  <div class="requirement-list page-shell">
+    <div class="workspace-toolbar">
+      <div class="workspace-toolbar__title">
+        <h2 class="workspace-toolbar__headline">需求</h2>
+      </div>
+      <div class="workspace-toolbar__actions">
+        <el-button type="primary" @click="handleAdd" :disabled="!currentSoftwareId">
+          新增
+        </el-button>
+      </div>
     </div>
 
     <el-alert
@@ -15,25 +19,27 @@
       show-icon
     />
 
-    <el-table v-else :data="requirements" border style="width: 100%">
-      <el-table-column label="ID" width="150">
-        <template #default="scope">
-          {{ getDisplayRequirementId(scope.row.id) }}
-        </template>
-      </el-table-column>
-      <el-table-column prop="name" label="需求名称" />
-      <el-table-column label="关联任务" width="180">
-        <template #default="scope">
-          <span>{{ getTaskName(scope.row.taskId) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" width="180">
-        <template #default="scope">
-          <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
-          <el-button size="small" type="danger" @click="handleDelete(scope.row)">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+    <div v-else class="table-surface">
+        <el-table :data="requirements" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
+          <el-table-column label="ID">
+            <template #default="scope">
+              {{ getDisplayRequirementId(scope.row.id) }}
+            </template>
+          </el-table-column>
+          <el-table-column prop="name" label="需求名称" />
+          <el-table-column label="关联任务">
+            <template #default="scope">
+              <span>{{ getTaskName(scope.row.taskId) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作">
+            <template #default="scope">
+              <el-button size="small" @click="handleEdit(scope.row)">编辑</el-button>
+              <el-button size="small" type="danger" @click="handleDelete(scope.row)">删除</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+    </div>
 
     <el-dialog
       v-model="dialogVisible"
@@ -153,19 +159,4 @@ function handleDelete(row: SoftwareRequirement) {
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-}
-
-:deep(.highlight-row) {
-  background-color: #409eff !important;
-  color: white;
-}
 </style>

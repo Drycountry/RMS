@@ -1,8 +1,12 @@
 <template>
-  <div class="modules-view">
-    <div class="page-header">
-      <h2>概设模块</h2>
-      <el-button type="primary" @click="showAddDialog" :disabled="!currentSoftwareId">新增</el-button>
+  <div class="modules-view page-shell">
+    <div class="workspace-toolbar">
+      <div class="workspace-toolbar__title">
+        <h2 class="workspace-toolbar__headline">概设模块</h2>
+      </div>
+      <div class="workspace-toolbar__actions">
+        <el-button type="primary" @click="showAddDialog" :disabled="!currentSoftwareId">新增</el-button>
+      </div>
     </div>
 
     <el-alert
@@ -14,21 +18,23 @@
     />
 
     <template v-else>
-      <el-table :data="modules" border style="width: 100%">
-        <el-table-column prop="id" label="ID" width="150" />
-        <el-table-column prop="name" label="模块名称" />
-        <el-table-column label="关联需求" width="150">
-          <template #default="scope">
-            {{ getRequirementName(scope.row.requirementId) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="180">
-          <template #default="scope">
-            <el-button size="small" @click="editItem(scope.row)">编辑</el-button>
-            <el-button size="small" type="danger" @click="deleteItem(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <div class="table-surface">
+          <el-table :data="modules" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
+            <el-table-column prop="id" label="ID" />
+            <el-table-column prop="name" label="模块名称" />
+            <el-table-column label="关联需求">
+              <template #default="scope">
+                {{ getRequirementName(scope.row.requirementId) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="操作">
+              <template #default="scope">
+                <el-button size="small" @click="editItem(scope.row)">编辑</el-button>
+                <el-button size="small" type="danger" @click="deleteItem(scope.row)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+      </div>
     </template>
 
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
@@ -131,14 +137,4 @@ function getRequirementName(requirementId?: string): string {
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-}
 </style>

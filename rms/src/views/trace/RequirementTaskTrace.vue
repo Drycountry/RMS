@@ -13,7 +13,6 @@
     source-name-key="requirementName"
     source-missing-text="未追溯需求"
     target-missing-text="未追溯任务"
-    :highlight-trace-cells="false"
     @toggle="toggleTrace"
   />
 </template>
