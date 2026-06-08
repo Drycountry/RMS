@@ -21,10 +21,20 @@
       <div class="table-surface">
           <el-table :data="modules" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
             <el-table-column prop="id" label="ID" />
-            <el-table-column prop="name" label="模块名称" />
+            <el-table-column label="模块名称">
+              <template #default="scope">
+                <div class="name-cell">
+                  <span>{{ scope.row.name }}</span>
+                  <el-tag size="small" type="info">{{ getRequirementIds(scope.row).length }}个需求</el-tag>
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column label="关联需求">
               <template #default="scope">
-                {{ getRequirementName(scope.row.requirementId) }}
+                <div v-if="getRequirementIds(scope.row).length === 0">-</div>
+                <div v-for="reqId in getRequirementIds(scope.row)" :key="reqId">
+                  {{ getRequirementName(reqId) }}
+                </div>
               </template>
             </el-table-column>
             <el-table-column label="操作">
@@ -37,7 +47,7 @@
       </div>
     </template>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="620px" :show-close="false">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="80px">
         <el-form-item label="ID" v-if="isEdit && form.id">
           <el-input v-model="form.id" disabled />
@@ -46,8 +56,8 @@
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
         <el-form-item label="关联需求">
-          <el-select v-model="form.requirementId" placeholder="请选择需求" clearable>
-            <el-option v-for="r in requirements" :key="r.id" :label="`${r.id} - ${r.name}`" :value="r.id" />
+          <el-select v-model="form.requirementIds" placeholder="请选择需求" multiple clearable collapse-tags>
+            <el-option v-for="r in requirements" :key="r.id" :label="`${r.id} ${r.name}`" :value="r.id" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -80,7 +90,7 @@ const formRef = ref()
 const form = ref({
   id: '',
   name: '',
-  requirementId: ''
+  requirementIds: [] as string[]
 })
 
 const rules = {
@@ -91,15 +101,22 @@ const dialogTitle = computed(() => isEdit.value ? '编辑模块' : '新增模块
 
 function showAddDialog() {
   isEdit.value = false
-  form.value = { id: '', name: '', requirementId: '' }
+  form.value = { id: '', name: '', requirementIds: [] }
   dialogVisible.value = true
 }
 
 function editItem(row: any) {
   isEdit.value = true
   editingId.value = row.id
-  form.value = { id: row.id, name: row.name, requirementId: row.requirementId || '' }
+  form.value = { id: row.id, name: row.name, requirementIds: [...getRequirementIds(row)] }
   dialogVisible.value = true
+}
+
+function getRequirementIds(row: any): string[] {
+  const ids = row.requirementIds || data.value.traces.moduleRequirement
+    .filter(t => t.sourceId === row.id)
+    .map(t => t.targetId)
+  return ids.sort()
 }
 
 async function handleSubmit() {
@@ -109,9 +126,9 @@ async function handleSubmit() {
   const softwareId = data.value.currentSoftwareId!
 
   if (isEdit.value) {
-    store.updateModule(editingId.value, { name: form.value.name, requirementId: form.value.requirementId || undefined })
+    store.updateModule(editingId.value, { name: form.value.name, requirementIds: form.value.requirementIds.length > 0 ? form.value.requirementIds : undefined })
   } else {
-    store.addModule({ name: form.value.name, softwareId, requirementId: form.value.requirementId || undefined })
+    store.addModule({ name: form.value.name, softwareId, requirementIds: form.value.requirementIds.length > 0 ? form.value.requirementIds : undefined })
   }
 
   ElMessage.success(isEdit.value ? '更新成功' : '添加成功')
@@ -129,10 +146,9 @@ function deleteItem(row: any) {
   }).catch(() => {})
 }
 
-function getRequirementName(requirementId?: string): string {
-  if (!requirementId) return '-'
+function getRequirementName(requirementId: string): string {
   const req = requirements.value.find(r => r.id === requirementId)
-  return req ? `${req.id} ${req.name}` : '-'
+  return req ? `${req.id} ${req.name}` : requirementId
 }
 </script>
 

@@ -5,7 +5,7 @@
     empty-message="请先选择软件"
     source-label="需求ID"
     target-label="需求名称"
-    source-count-label="个测试"
+    source-count-label="个配置项测试用例"
     :source-items="requirements"
     :target-items="configTests"
     :traces="traces"
@@ -13,6 +13,8 @@
     source-name-key="requirementName"
     source-missing-text="未追溯需求"
     target-missing-text="未追溯配置项测试用例"
+    target-id-prefix="CTU-"
+    target-count-label="个需求"
     @toggle="toggleTrace"
   />
 </template>

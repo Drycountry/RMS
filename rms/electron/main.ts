@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain, nativeImage } from 'electron'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import fs from 'node:fs'
@@ -119,8 +119,9 @@ ipcMain.handle('debug-log', (_, payload: string) => {
 let win: BrowserWindow | null = null
 
 function createWindow() {
+  const iconPath = path.join(process.env.VITE_PUBLIC, 'favicon.ico')
   win = new BrowserWindow({
-    icon: path.join(process.env.VITE_PUBLIC, 'electron-vite.svg'),
+    icon: nativeImage.createFromPath(iconPath),
     frame: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.mjs'),
@@ -128,6 +129,35 @@ function createWindow() {
   })
 
   win.maximize()
+
+  // Window control IPC handlers
+  ipcMain.handle('window-minimize', () => {
+    win?.minimize()
+  })
+
+  ipcMain.handle('window-maximize', () => {
+    if (win?.isMaximized()) {
+      win.unmaximize()
+    } else {
+      win?.maximize()
+    }
+  })
+
+  ipcMain.handle('window-is-maximized', () => {
+    return win?.isMaximized() ?? false
+  })
+
+  ipcMain.handle('window-close', () => {
+    win?.close()
+  })
+
+  win.on('maximize', () => {
+    win?.webContents.send('window-maximize-change', true)
+  })
+
+  win.on('unmaximize', () => {
+    win?.webContents.send('window-maximize-change', false)
+  })
 
   win.webContents.on('did-finish-load', () => {
     win?.webContents.send('main-process-message', (new Date).toLocaleString())

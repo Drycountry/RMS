@@ -20,7 +20,14 @@
       <div class="table-surface">
           <el-table :data="tests" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
             <el-table-column prop="id" label="ID" />
-            <el-table-column prop="name" label="测试用例名称" />
+            <el-table-column label="测试用例名称">
+              <template #default="scope">
+                <div class="name-cell">
+                  <span>{{ scope.row.name }}</span>
+                  <el-tag size="small" type="info">{{ scope.row.taskId ? 1 : 0 }}个任务</el-tag>
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column label="关联任务">
               <template #default="scope">
                 {{ getTaskLabel(scope.row.taskId) }}
@@ -36,7 +43,7 @@
       </div>
     </template>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px" :show-close="false">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
         <el-form-item label="ID" v-if="isEdit && form.id">
           <el-input v-model="form.id" disabled />
@@ -49,7 +56,7 @@
             <el-option
               v-for="task in tasks"
               :key="task.id"
-              :label="`${task.id} - ${task.name}`"
+              :label="`${task.id} ${task.name}`"
               :value="task.id"
             />
           </el-select>
@@ -113,7 +120,7 @@ function editItem(row: any) {
 function getTaskLabel(taskId?: string) {
   if (!taskId) return '-'
   const task = tasks.value.find(item => item.id === taskId)
-  return task ? `${task.id} - ${task.name}` : '-'
+  return task ? `${task.id} ${task.name}` : '-'
 }
 
 async function handleSubmit() {

@@ -5,7 +5,7 @@
     empty-message="请先选择软件"
     source-label="单元ID"
     target-label="单元名称"
-    source-count-label="个模块"
+    source-count-label="个详设单元"
     :source-items="units"
     :target-items="modules"
     :traces="traces"
@@ -13,6 +13,8 @@
     source-name-key="unitName"
     source-missing-text="未追溯概设模块"
     target-missing-text="未追溯详设单元"
+    target-id-prefix="MOD-"
+    target-count-label="个单元"
     @toggle="toggleTrace"
   />
 </template>

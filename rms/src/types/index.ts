@@ -2,13 +2,14 @@ export interface Software {
   id: string
   name: string
   code: string
+  owner?: string
 }
 
 export interface SoftwareRequirement {
   id: string
   name: string
   softwareId: string
-  taskId?: string
+  taskIds?: string[]
   moduleId?: string
 }
 
@@ -16,13 +17,13 @@ export interface DesignModule {
   id: string
   name: string
   softwareId: string
-  requirementId?: string
+  requirementIds?: string[]
 }
 
 export interface DesignUnit {
   id: string
   name: string
-  moduleId: string
+  moduleIds?: string[]
   softwareId: string
   requirementId?: string
 }
@@ -46,7 +47,7 @@ export interface IntegrationTest {
   id: string
   name: string
   softwareId: string
-  moduleId?: string
+  moduleIds?: string[]
 }
 
 export interface ConfigTest {

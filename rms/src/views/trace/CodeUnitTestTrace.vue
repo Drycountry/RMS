@@ -5,7 +5,7 @@
     empty-message="请先选择软件"
     source-label="代码单元ID"
     target-label="代码单元名称"
-    source-count-label="个测试"
+    source-count-label="个单测用例"
     :source-items="codeUnits"
     :target-items="unitTests"
     :traces="traces"
@@ -13,6 +13,8 @@
     source-name-key="codeUnitName"
     source-missing-text="未追溯代码单元"
     target-missing-text="未追溯单测用例"
+    target-id-prefix="TU-"
+    target-count-label="个代码单元"
     @toggle="toggleTrace"
   />
 </template>

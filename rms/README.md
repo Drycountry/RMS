@@ -1,17 +1,17 @@
 # RMS — 软件需求追溯管理工具
 
-RMS 是一个基于 Electron 的单机桌面工具，用于维护软件研制过程中的需求追溯数据。
+RMS 是一个基于 Electron 的单机桌面工具，用于维护软件研制过程中的需求追溯数据。主题色为绿色，窗口无边框带自定义最小化/最大化/关闭按钮。
 
 当前版本围绕以下对象提供录入、编辑、统计、导出和迁移能力：
 
-- **软件**（Software）— 作为所有数据的顶层隔离单元
+- **软件**（Software）— 顶层隔离单元，含负责人字段
 - **软件任务**（SoftwareTask）— 来源、需求类型、优先级、实现状态、变更情况
-- **软件需求**（SoftwareRequirement）
-- **概设模块**（DesignModule）
-- **详设单元**（DesignUnit）
-- **代码单元**（CodeUnit）
-- **测试**：单元测试、集成测试、配置项测试、系统测试
-- **追溯关系**：9 类双向追溯，覆盖需求→任务、模块→需求、单元→模块、代码→单元、代码→单元测试、模块→集成测试、需求→配置项测试、任务→系统测试、单元→需求
+- **软件需求**（SoftwareRequirement）— 可关联多个任务
+- **概设模块**（DesignModule）— 可关联多个需求
+- **详设单元**（DesignUnit）— 可关联多个概设模块
+- **代码单元**（CodeUnit）— ID 可编辑
+- **测试**：单元测试、集成测试（可关联多个模块）、配置项测试、系统测试
+- **追溯关系**：9 类双向追溯，多对多——需求↔任务、模块↔需求、单元↔模块、集成测试↔模块；一对一——单元↔需求、代码↔单元、代码↔单元测试、需求↔配置项测试、任务↔系统测试
 
 ## 技术栈
 
@@ -27,25 +27,17 @@ RMS 是一个基于 Electron 的单机桌面工具，用于维护软件研制过
 | 打包 | electron-builder |
 | 测试 | Vitest + jsdom + @vue/test-utils |
 | Excel 导出 | xlsx（SheetJS） |
+| 图标 | favicon.ico（标题栏 + 任务栏 + 浏览器标签页） |
+| 主题 | Material Design 3 绿色调 |
 
 ## 本地运行
 
 ```bash
-# 安装依赖
-npm install
-
-# 启动 Vite 开发服务器（纯前端模式，可从浏览器访问）
-npm run dev
-
-# 启动 Electron 桌面窗口（需先 dev 启动 Vite，然后另开终端启动 Electron）
-npm run dev:electron   # 如果有配置
-
-# 运行测试
-npm test               # 单次运行
-npm run test:watch     # 持续监听
-
-# 构建桌面应用
-npm run build          # vue-tsc 类型检查 → vite build → electron-builder 打包
+npm install        # 安装依赖
+npm run dev        # 启动 Vite 开发服务器
+npm test           # 运行测试
+npm run test:watch # 持续监听
+npm run build      # vue-tsc 类型检查 → vite build → electron-builder 打包
 ```
 
 ## 数据存储
@@ -64,37 +56,39 @@ npm run build          # vue-tsc 类型检查 → vite build → electron-builde
 
 | 功能 | 说明 |
 |------|------|
-| **实体 CRUD** | 对软件、任务、需求、模块、单元、代码、测试提供表格展示 + 弹窗新增/编辑 |
-| **追溯矩阵** | 复用 `TraceMatrix` 组件，以矩阵勾选形式建立/解除追溯关系，实时显示未关联项统计 |
-| **统计面板** | 按实现状态和优先级统计任务分布；统计初始需求 vs 变更需求数量 |
-| **Excel 导出** | 支持 9 种导出选项（含追溯矩阵），使用 xlsx 库生成 `.xlsx` 文件，自动高亮未关联列 |
-| **数据迁移** | 跨软件复制实体数据，重新生成 ID，按映射恢复字段关联和追溯关系，源数据不变 |
+| **实体 CRUD** | 表格展示 + 弹窗新增/编辑，所有对话框关闭按钮（×）已移除，名称列显示关联计数标签 |
+| **追溯矩阵** | 复用 `TraceMatrix` 组件，矩阵勾选，行列均显示关联计数，未追溯行列红色高亮 |
+| **统计面板** | 实现状态、优先级（含零值列）、需求变更统计 |
+| **Excel 导出** | 9 种导出选项，追溯矩阵二维呈现，未关联列自动高亮 |
+| **数据迁移** | 跨软件复制实体，ID 重映射，数组字段逐项 remap 恢复关联 |
+| **窗口控制** | 右上角最小化/最大化/关闭按钮，关闭弹确认框并保存数据后退出 |
+| **关联格式** | 所有关联列统一「ID 名称」格式，关联 ID 按升序排列 |
 
-## 路由结构
+## 路由结构（24 条懒加载路由）
 
 | 路由路径 | 页面 | 说明 |
 |----------|------|------|
-| `/software` | SoftwareList | 软件列表（默认首页） |
-| `/tasks` | TaskList | 任务管理 |
-| `/requirements` | RequirementList | 需求管理 |
-| `/design` | DesignView | 概设模块 & 详设单元 |
+| `/software` | SoftwareList | 软件列表（含负责人列） |
+| `/tasks` | TaskList | 任务管理（表宽与工具栏对齐） |
+| `/requirements` | RequirementList | 需求管理（多选任务，未关联红色标注） |
+| `/design` | DesignView | 概设模块 & 详设单元（多选关联） |
 | `/modules` | ModulesView | 概设模块 |
 | `/units` | UnitsView | 详设单元 |
-| `/code` | CodeView | 代码单元 |
+| `/code` | CodeView | 代码单元（ID 可编辑，模块级联过滤单元） |
 | `/unit-tests` | UnitTestsView | 单元测试 |
 | `/integration-tests` | IntegrationTestsView | 集成测试 |
 | `/config-tests` | ConfigTestsView | 配置项测试 |
 | `/system-tests` | SystemTestsView | 系统测试 |
 | `/tests` | TestsView | 测试总览 |
 | `/statistics` | StatisticsView | 统计面板 |
-| `/trace/requirement-task` | RequirementTaskTrace | 需求↔任务追溯 |
-| `/trace/module-requirement` | ModuleRequirementTrace | 模块↔需求追溯 |
-| `/trace/unit-module` | UnitModuleTrace | 单元↔模块追溯 |
-| `/trace/code-unit` | CodeUnitTrace | 代码↔单元追溯 |
-| `/trace/code-unit-test` | CodeUnitTestTrace | 代码↔单元测试追溯 |
-| `/trace/module-integration-test` | ModuleIntegrationTestTrace | 模块↔集成测试追溯 |
-| `/trace/requirement-config-test` | RequirementConfigTestTrace | 需求↔配置项测试追溯 |
-| `/trace/task-system-test` | TaskSystemTestTrace | 任务↔系统测试追溯 |
+| `/trace/requirement-task` | RequirementTaskTrace | 需求↔任务 |
+| `/trace/module-requirement` | ModuleRequirementTrace | 模块↔需求 |
+| `/trace/unit-module` | UnitModuleTrace | 单元↔模块 |
+| `/trace/code-unit` | CodeUnitTrace | 代码↔单元 |
+| `/trace/code-unit-test` | CodeUnitTestTrace | 代码↔单元测试 |
+| `/trace/module-integration-test` | ModuleIntegrationTestTrace | 模块↔集成测试 |
+| `/trace/requirement-config-test` | RequirementConfigTestTrace | 需求↔配置项测试 |
+| `/trace/task-system-test` | TaskSystemTestTrace | 任务↔系统测试 |
 | `/export` | ExportView | Excel 导出 |
 | `/migration` | MigrationView | 数据迁移 |
 
@@ -103,56 +97,38 @@ npm run build          # vue-tsc 类型检查 → vite build → electron-builde
 ```
 rms/
 ├── electron/                  # Electron 主进程与 preload
-│   ├── main.ts                # 窗口创建、IPC 注册（load-data / save-data / debug-log）
-│   ├── preload.ts             # 向渲染进程安全暴露 ipcRenderer（invoke/on/off/send）
-│   └── electron-env.d.ts      # Electron 环境类型声明
+│   ├── main.ts                # 窗口创建、IPC（含 window-minimize/maximize/close）、nativeImage 图标
+│   ├── preload.ts             # contextBridge 暴露 ipcRenderer + windowControls API
+│   └── electron-env.d.ts
+├── public/                    # 静态资源
+│   ├── favicon.ico            # 标题栏 + 任务栏 + 浏览器标签页图标
+│   └── rms-icon.svg
 ├── src/
-│   ├── main.ts                # Vue 应用入口：初始化 Pinia/ElementPlus/Router/数据加载/保存
-│   ├── App.vue                # 根组件：顶部导航栏（软件选择器 + 侧边导航菜单）
-│   ├── style.css              # 全局样式（Material Design 3 风格 CSS 变量）
-│   ├── router/index.ts        # Hash 路由配置（24 条路由，全部懒加载）
+│   ├── main.ts                # Vue 入口：Pinia/ElementPlus/Router/数据加载与保存
+│   ├── App.vue                # 根组件：favicon + 标题 + 窗口控制按钮 + 侧边导航菜单
+│   ├── style.css              # 全局样式（MD3 绿色主题、表单标签居中、name-cell）
+│   ├── router/index.ts        # Hash 路由配置（24 条，懒加载）
 │   ├── types/
-│   │   ├── index.ts           # 核心类型定义：实体接口、AppData、TraceRelations、常量
-│   │   └── trace.ts           # 追溯矩阵和导出相关类型
-│   ├── stores/
-│   │   └── app/
-│   │       ├── shared.ts      # 默认数据、cloneDefaultData、getItemsByPrefix
-│   │       ├── traceHelpers.ts # 追溯关系增删查辅助函数
-│   │       ├── traceSync.ts   # 追溯方向归一化、去重、实体字段↔追溯关系双向同步
-│   │       ├── entityActions.ts # 实体 CRUD 操作（含 ID 自动生成）
-│   │       └── migration.ts  # 跨软件数据迁移（ID 重映射 + 字段 + 追溯关系同步迁移）
-│   ├── views/                 # 业务页面（按领域分目录）
-│   │   ├── software/          # 软件列表
-│   │   ├── tasks/             # 任务列表
-│   │   ├── requirements/      # 需求列表 + 设计视图 + 测试视图
-│   │   ├── modules/           # 概设模块
-│   │   ├── units/             # 详设单元
-│   │   ├── code/              # 代码单元
-│   │   ├── unit-tests/        # 单元测试
-│   │   ├── integration-tests/ # 集成测试
-│   │   ├── config-tests/      # 配置项测试
-│   │   ├── system-tests/      # 系统测试
-│   │   ├── trace/             # 8 个追溯矩阵页面（均复用 TraceMatrix 组件）
-│   │   ├── statistics/        # 统计面板
-│   │   ├── export/            # Excel 导出
-│   │   └── migration/         # 数据迁移
-│   ├── components/
-│   │   └── trace/
-│   │       └── TraceMatrix.vue # 可复用追溯矩阵组件（勾选式双向追溯）
+│   │   ├── index.ts           # 实体接口（含 taskIds[]/requirementIds[]/moduleIds[]/owner）
+│   │   └── trace.ts           # 追溯矩阵和导出类型
+│   ├── stores/app/
+│   │   ├── shared.ts          # 默认种子数据、cloneDefaultData、getItemsByPrefix
+│   │   ├── traceHelpers.ts    # 追溯关系增删查辅助函数
+│   │   ├── traceSync.ts       # 归一化/去重 + 双向同步（数组版）
+│   │   ├── entityActions.ts   # 实体 CRUD（含数组字段同步）
+│   │   └── migration.ts       # 跨软件迁移（数组字段逐项 remapId 再 filter）
+│   ├── views/                 # 业务页面（14 个目录）
+│   ├── components/trace/
+│   │   └── TraceMatrix.vue    # 可复用矩阵（targetCountLabel/targetIdPrefix/红标未追溯）
 │   └── utils/
-│       ├── exportSheets.ts    # Excel 导出逻辑（9 种导出定义、单元格高亮）
-│       └── scopedIds.ts       # 范围内 ID 显示格式化（如 RQ-0001）
+│       ├── exportSheets.ts    # Excel 导出逻辑
+│       └── scopedIds.ts       # ID 格式化
 ├── user_data/                 # 本地数据文件
-│   ├── rms-data.json          # 业务数据
-│   └── runtime-debug.json     # 运行时调试日志
-└── 配置文件
-    ├── package.json           # 依赖与脚本
-    ├── vite.config.ts         # Vite + Electron 插件 + 路径别名
-    ├── tsconfig.json          # TypeScript 配置（strict、路径映射 @/）
-    ├── tsconfig.node.json     # Node 端 TS 配置
-    └── electron-builder.json5 # Electron 打包配置
+├── .gitignore                 # 已排除 node_modules/dist/release 等
+└── 配置文件 (package.json, vite.config.ts, tsconfig.json, electron-builder.json5)
 ```
 
 ## 文档
 
 - 架构说明见 [docs/architecture.md](./docs/architecture.md)
+- 创新大赛汇报材料见 [docs/presentation.md](./docs/presentation.md)

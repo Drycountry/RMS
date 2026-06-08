@@ -4,39 +4,39 @@
   font-weight: 400;
   color-scheme: light;
   color: #171c26;
-  background-color: #f6f8ff;
+  background-color: #f6faf5;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --md-primary: #3552c8;
-  --md-primary-rgb: 53, 82, 200;
+  --md-primary: #2e6b2f;
+  --md-primary-rgb: 46, 107, 47;
   --md-on-primary: #ffffff;
-  --md-primary-container: #dbe3ff;
-  --md-primary-container-rgb: 219, 227, 255;
-  --md-on-primary-container: #001452;
-  --md-secondary: #586176;
-  --md-secondary-container: #dfe6f9;
-  --md-tertiary: #5d6da6;
-  --md-tertiary-container: #dde2ff;
-  --md-surface: #f6f8ff;
-  --md-surface-dim: #d7dce8;
-  --md-surface-bright: #f9fbff;
+  --md-primary-container: #b4f0b5;
+  --md-primary-container-rgb: 180, 240, 181;
+  --md-on-primary-container: #002106;
+  --md-secondary: #52634f;
+  --md-secondary-container: #d5e8cf;
+  --md-tertiary: #39656b;
+  --md-tertiary-container: #bcebf2;
+  --md-surface: #f6faf5;
+  --md-surface-dim: #d7e8d6;
+  --md-surface-bright: #f9fbf8;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #f0f3fb;
-  --md-surface-container: #e9edf7;
-  --md-surface-container-high: #e2e8f2;
-  --md-surface-container-highest: #dbe1ec;
-  --md-surface-tint-rgb: 246, 248, 255;
+  --md-surface-container-low: #f0fbf0;
+  --md-surface-container: #e9f7e9;
+  --md-surface-container-high: #e2f2e2;
+  --md-surface-container-highest: #dbecdb;
+  --md-surface-tint-rgb: 246, 250, 245;
   --md-outline: #768097;
   --md-outline-variant: #c2cad8;
   --md-on-surface: #171c26;
   --md-on-surface-variant: #465062;
   --md-on-surface-muted: #687386;
   --md-inverse-surface: #232a38;
-  --md-inverse-on-surface: #edf2ff;
+  --md-inverse-on-surface: #edf5ed;
   --md-error-container: #f9dedc;
   --md-error-rgb: 179, 38, 30;
   --md-error: #b3261e;
@@ -53,17 +53,17 @@
   --md-surface-overlay-field: rgba(var(--md-surface-tint-rgb), 0.95);
   --md-surface-overlay-button: rgba(var(--md-surface-tint-rgb), 0.82);
   --md-state-error-hover: rgba(var(--md-error-rgb), 0.08);
-  --md-console-panel: #e3e9f5;
-  --md-console-panel-strong: #d5deef;
-  --md-console-header: #dde5f2;
+  --md-console-panel: #e3f5e3;
+  --md-console-panel-strong: #d5efd5;
+  --md-console-header: #ddf2dd;
 
   --el-color-primary: var(--md-primary);
-  --el-color-primary-light-3: #6178d5;
-  --el-color-primary-light-5: #8192df;
-  --el-color-primary-light-7: #aab8ea;
-  --el-color-primary-light-8: #c0ccf1;
-  --el-color-primary-light-9: #e8edfc;
-  --el-color-primary-dark-2: #2740a7;
+  --el-color-primary-light-3: #588959;
+  --el-color-primary-light-5: #82a783;
+  --el-color-primary-light-7: #acc5ad;
+  --el-color-primary-light-8: #c1d4c2;
+  --el-color-primary-light-9: #eaf3eb;
+  --el-color-primary-dark-2: #255526;
   --el-border-color: var(--md-outline-variant);
   --el-border-color-light: var(--md-outline-variant);
   --el-border-radius-base: 16px;
@@ -71,7 +71,7 @@
   --el-box-shadow-light: var(--md-shadow-1);
   --el-fill-color-blank: var(--md-surface-container-lowest);
   --el-bg-color: var(--md-surface);
-  --el-bg-color-page: #edf2fb;
+  --el-bg-color-page: #edf7ed;
   --el-text-color-primary: var(--md-on-surface);
   --el-text-color-regular: var(--md-on-surface-variant);
   --el-mask-color: rgba(27, 31, 36, 0.36);
@@ -222,7 +222,13 @@ button:focus-visible {
   min-height: 0;
   overflow: hidden;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable both-edges;
+}
+
+.name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
 }
 
 .stat-grid {
@@ -237,6 +243,10 @@ button:focus-visible {
 
 .stat-grid > *.stat-grid__wide {
   grid-column: span 8;
+}
+
+.el-form-item {
+  align-items: center;
 }
 
 .el-table {

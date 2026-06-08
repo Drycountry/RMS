@@ -5,26 +5,26 @@ export type AppStoreDataRef = Ref<AppData>
 
 export const defaultData: AppData = {
   softwareList: [
-    { id: 'SW-001', name: '订单管理系统', code: 'OMS' }
+    { id: 'SW-001', name: '订单管理系统', code: 'OMS', owner: '张三' }
   ],
   requirements: [
-    { id: 'RQ-0001', name: '用户登录功能', softwareId: 'SW-001', taskId: 'RW-0001' },
-    { id: 'RQ-0002', name: '订单查询功能', softwareId: 'SW-001', taskId: 'RW-0001' },
-    { id: 'RQ-0003', name: '订单创建功能', softwareId: 'SW-001', taskId: 'RW-0002' },
-    { id: 'RQ-0004', name: '订单修改功能', softwareId: 'SW-001', taskId: 'RW-0002' },
+    { id: 'RQ-0001', name: '用户登录功能', softwareId: 'SW-001', taskIds: ['RW-0001'] },
+    { id: 'RQ-0002', name: '订单查询功能', softwareId: 'SW-001', taskIds: ['RW-0001'] },
+    { id: 'RQ-0003', name: '订单创建功能', softwareId: 'SW-001', taskIds: ['RW-0002'] },
+    { id: 'RQ-0004', name: '订单修改功能', softwareId: 'SW-001', taskIds: ['RW-0002'] },
     { id: 'RQ-0005', name: '订单删除功能', softwareId: 'SW-001' }
   ],
   modules: [
-    { id: 'MOD-001', name: '用户管理模块', softwareId: 'SW-001', requirementId: 'RQ-0001' },
-    { id: 'MOD-002', name: '订单管理模块', softwareId: 'SW-001', requirementId: 'RQ-0002' },
-    { id: 'MOD-003', name: '报表统计模块', softwareId: 'SW-001', requirementId: 'RQ-0003' }
+    { id: 'MOD-001', name: '用户管理模块', softwareId: 'SW-001', requirementIds: ['RQ-0001'] },
+    { id: 'MOD-002', name: '订单管理模块', softwareId: 'SW-001', requirementIds: ['RQ-0002'] },
+    { id: 'MOD-003', name: '报表统计模块', softwareId: 'SW-001', requirementIds: ['RQ-0003'] }
   ],
   units: [
-    { id: 'XU-001', name: '登录验证单元', softwareId: 'SW-001', moduleId: 'MOD-001', requirementId: 'RQ-0001' },
-    { id: 'XU-002', name: '用户信息管理单元', softwareId: 'SW-001', moduleId: 'MOD-001', requirementId: 'RQ-0001' },
-    { id: 'XU-003', name: '订单查询单元', softwareId: 'SW-001', moduleId: 'MOD-002', requirementId: 'RQ-0002' },
-    { id: 'XU-004', name: '订单创建单元', softwareId: 'SW-001', moduleId: 'MOD-002', requirementId: 'RQ-0003' },
-    { id: 'XU-005', name: '数据统计单元', softwareId: 'SW-001', moduleId: 'MOD-003' }
+    { id: 'XU-001', name: '登录验证单元', softwareId: 'SW-001', moduleIds: ['MOD-001'], requirementId: 'RQ-0001' },
+    { id: 'XU-002', name: '用户信息管理单元', softwareId: 'SW-001', moduleIds: ['MOD-001'], requirementId: 'RQ-0001' },
+    { id: 'XU-003', name: '订单查询单元', softwareId: 'SW-001', moduleIds: ['MOD-002'], requirementId: 'RQ-0002' },
+    { id: 'XU-004', name: '订单创建单元', softwareId: 'SW-001', moduleIds: ['MOD-002'], requirementId: 'RQ-0003' },
+    { id: 'XU-005', name: '数据统计单元', softwareId: 'SW-001', moduleIds: ['MOD-003'] }
   ],
   codeUnits: [
     { id: 'CU-001', name: 'LoginController', softwareId: 'SW-001', designUnitId: 'XU-001', internalId: 'internal-cu-001' },
@@ -39,8 +39,8 @@ export const defaultData: AppData = {
     { id: 'TU-003', name: '订单查询测试', softwareId: 'SW-001' }
   ],
   integrationTests: [
-    { id: 'TIU-001', name: '用户模块集成测试', softwareId: 'SW-001' },
-    { id: 'TIU-002', name: '订单模块集成测试', softwareId: 'SW-001' }
+    { id: 'TIU-001', name: '用户模块集成测试', softwareId: 'SW-001', moduleIds: ['MOD-001'] },
+    { id: 'TIU-002', name: '订单模块集成测试', softwareId: 'SW-001', moduleIds: ['MOD-002'] }
   ],
   configTests: [
     { id: 'CTU-001', name: '数据库配置测试', softwareId: 'SW-001' },

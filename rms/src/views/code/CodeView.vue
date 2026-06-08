@@ -20,7 +20,14 @@
       <div class="table-surface">
           <el-table :data="codeUnits" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
             <el-table-column prop="id" label="ID" />
-            <el-table-column prop="name" label="代码单元名称" />
+            <el-table-column label="代码单元名称">
+              <template #default="scope">
+                <div class="name-cell">
+                  <span>{{ scope.row.name }}</span>
+                  <el-tag size="small" type="info">{{ scope.row.designUnitId ? 1 : 0 }}个单元</el-tag>
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column label="关联详设单元">
               <template #default="scope">
                 <span :class="{ 'cell-warning': !scope.row.designUnitId }">
@@ -38,23 +45,23 @@
       </div>
     </template>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px" :show-close="false">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
         <el-form-item label="ID" prop="id">
-          <el-input v-model="form.id" placeholder="请输入ID" :disabled="isEdit" />
+          <el-input v-model="form.id" placeholder="请输入ID" />
         </el-form-item>
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
         <el-form-item label="所属模块" prop="moduleId">
           <el-select v-model="form.moduleId" placeholder="请选择模块" @change="handleModuleChange">
-            <el-option v-for="m in modules" :key="m.id" :label="`${m.id} - ${m.name}`" :value="m.id" />
+            <el-option v-for="m in modules" :key="m.id" :label="`${m.id} ${m.name}`" :value="m.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="对应设计单元" prop="designUnitId">
           <el-select v-model="form.designUnitId" placeholder="请先选择模块">
             <el-option v-if="filteredUnits.length === 0 && form.moduleId" label="暂无" value="" />
-            <el-option v-for="u in filteredUnits" :key="u.id" :label="`${u.id} - ${u.name}`" :value="u.id" />
+            <el-option v-for="u in filteredUnits" :key="u.id" :label="`${u.id} ${u.name}`" :value="u.id" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -82,7 +89,7 @@ const codeUnits = computed(() => data.value.codeUnits.filter(c => c.softwareId =
 
 const filteredUnits = computed(() => {
   if (!form.value.moduleId) return []
-  return units.value.filter(u => u.moduleId === form.value.moduleId)
+  return units.value.filter(u => u.moduleIds?.includes(form.value.moduleId))
 })
 
 const dialogVisible = ref(false)

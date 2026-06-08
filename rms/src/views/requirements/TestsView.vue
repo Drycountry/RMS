@@ -92,7 +92,7 @@
       </div>
     </template>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px" :show-close="false">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
         <el-form-item label="ID" v-if="isEdit && form.id">
           <el-input v-model="form.id" disabled />

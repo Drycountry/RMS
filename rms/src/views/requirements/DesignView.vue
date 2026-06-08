@@ -25,10 +25,20 @@
             <div class="table-surface">
               <el-table :data="modules" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
                 <el-table-column prop="id" label="ID" />
-                <el-table-column prop="name" label="模块名称" />
+                <el-table-column label="模块名称">
+                  <template #default="scope">
+                    <div class="name-cell">
+                      <span>{{ scope.row.name }}</span>
+                      <el-tag size="small" type="info">{{ getModuleRequirementIds(scope.row).length }}个需求</el-tag>
+                    </div>
+                  </template>
+                </el-table-column>
                 <el-table-column label="关联需求">
                   <template #default="scope">
-                    {{ getRequirementName(scope.row.requirementId) }}
+                    <div v-if="getModuleRequirementIds(scope.row).length === 0">-</div>
+                    <div v-for="reqId in getModuleRequirementIds(scope.row)" :key="reqId">
+                      {{ getRequirementName(reqId) }}
+                    </div>
                   </template>
                 </el-table-column>
                 <el-table-column label="操作">
@@ -47,10 +57,20 @@
             <div class="table-surface">
               <el-table :data="units" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
                 <el-table-column prop="id" label="ID" />
-                <el-table-column prop="name" label="单元名称" />
-                <el-table-column prop="moduleId" label="关联概设模块">
+                <el-table-column label="单元名称">
                   <template #default="scope">
-                    {{ getModuleName(scope.row.moduleId) }}
+                    <div class="name-cell">
+                      <span>{{ scope.row.name }}</span>
+                      <el-tag size="small" type="info">{{ getUnitModuleIds(scope.row).length }}个模块</el-tag>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="关联概设模块">
+                  <template #default="scope">
+                    <div v-if="getUnitModuleIds(scope.row).length === 0">-</div>
+                    <div v-for="modId in getUnitModuleIds(scope.row)" :key="modId">
+                      {{ getModuleName(modId) }}
+                    </div>
                   </template>
                 </el-table-column>
                 <el-table-column label="操作">
@@ -67,7 +87,7 @@
       </div>
     </template>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="620px" :show-close="false">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
         <el-form-item label="ID" v-if="isEdit && form.id">
           <el-input v-model="form.id" disabled />
@@ -76,18 +96,18 @@
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
         <el-form-item label="关联需求" v-if="activeTab === 'modules' || editingType === 'module'">
-          <el-select v-model="form.requirementId" placeholder="请选择需求" clearable>
-            <el-option v-for="r in requirements" :key="r.id" :label="`${r.id} - ${r.name}`" :value="r.id" />
+          <el-select v-model="form.requirementIds" placeholder="请选择需求" multiple clearable collapse-tags>
+            <el-option v-for="r in requirements" :key="r.id" :label="`${r.id} ${r.name}`" :value="r.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="关联概设模块" v-if="activeTab === 'units' || editingType === 'unit'" prop="moduleId">
-          <el-select v-model="form.moduleId" placeholder="请选择模块">
-            <el-option v-for="m in modules" :key="m.id" :label="`${m.id} - ${m.name}`" :value="m.id" />
+        <el-form-item label="关联概设模块" v-if="activeTab === 'units' || editingType === 'unit'">
+          <el-select v-model="form.moduleIds" placeholder="请选择模块" multiple clearable collapse-tags>
+            <el-option v-for="m in modules" :key="m.id" :label="`${m.id} ${m.name}`" :value="m.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="关联需求" v-if="activeTab === 'units' || editingType === 'unit'">
           <el-select v-model="form.unitRequirementId" placeholder="请选择需求" clearable>
-            <el-option v-for="r in requirements" :key="r.id" :label="`${r.id} - ${r.name}`" :value="r.id" />
+            <el-option v-for="r in requirements" :key="r.id" :label="`${r.id} ${r.name}`" :value="r.id" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -123,9 +143,9 @@ const formRef = ref()
 const form = ref({
   id: '',
   name: '',
-  moduleId: '',
+  moduleIds: [] as string[],
   designUnitId: '',
-  requirementId: '',
+  requirementIds: [] as string[],
   unitRequirementId: ''
 })
 
@@ -142,15 +162,27 @@ const dialogTitle = computed(() => {
 })
 
 function getModuleName(moduleId: string): string {
-  if (!moduleId) return '-'
   const mod = modules.value.find(m => m.id === moduleId)
-  return mod ? `${mod.id} ${mod.name}` : '-'
+  return mod ? `${mod.id} ${mod.name}` : moduleId
 }
 
-function getRequirementName(requirementId?: string): string {
-  if (!requirementId) return '-'
+function getRequirementName(requirementId: string): string {
   const req = requirements.value.find(r => r.id === requirementId)
-  return req ? `${req.id} ${req.name}` : '-'
+  return req ? `${req.id} ${req.name}` : requirementId
+}
+
+function getModuleRequirementIds(row: any): string[] {
+  const ids = row.requirementIds || data.value.traces.moduleRequirement
+    .filter(t => t.sourceId === row.id)
+    .map(t => t.targetId)
+  return ids.sort()
+}
+
+function getUnitModuleIds(row: any): string[] {
+  const ids = row.moduleIds || data.value.traces.unitModule
+    .filter(t => t.sourceId === row.id)
+    .map(t => t.targetId)
+  return ids.sort()
 }
 
 function handleAddByTab() {
@@ -164,7 +196,7 @@ function handleAddByTab() {
 function showAddDialog(type: string) {
   editingType.value = type
   isEdit.value = false
-  form.value = { id: '', name: '', moduleId: '', designUnitId: '', requirementId: '', unitRequirementId: '' }
+  form.value = { id: '', name: '', moduleIds: [], designUnitId: '', requirementIds: [], unitRequirementId: '' }
   dialogVisible.value = true
 }
 
@@ -175,9 +207,9 @@ function editItem(type: string, row: any) {
   form.value = {
     id: row.id,
     name: row.name,
-    moduleId: row.moduleId || '',
+    moduleIds: type === 'unit' ? [...getUnitModuleIds(row)] : [],
     designUnitId: row.designUnitId || '',
-    requirementId: row.requirementId || '',
+    requirementIds: type === 'module' ? [...getModuleRequirementIds(row)] : [],
     unitRequirementId: row.requirementId || ''
   }
   dialogVisible.value = true
@@ -191,15 +223,15 @@ async function handleSubmit() {
 
   if (editingType.value === 'module') {
     if (isEdit.value) {
-      store.updateModule(editingId.value, { name: form.value.name, requirementId: form.value.requirementId || undefined })
+      store.updateModule(editingId.value, { name: form.value.name, requirementIds: form.value.requirementIds.length > 0 ? form.value.requirementIds : undefined })
     } else {
-      store.addModule({ name: form.value.name, softwareId, requirementId: form.value.requirementId || undefined })
+      store.addModule({ name: form.value.name, softwareId, requirementIds: form.value.requirementIds.length > 0 ? form.value.requirementIds : undefined })
     }
   } else if (editingType.value === 'unit') {
     if (isEdit.value) {
-      store.updateUnit(editingId.value, { name: form.value.name, moduleId: form.value.moduleId, requirementId: form.value.unitRequirementId || undefined })
+      store.updateUnit(editingId.value, { name: form.value.name, moduleIds: form.value.moduleIds.length > 0 ? form.value.moduleIds : undefined, requirementId: form.value.unitRequirementId || undefined })
     } else {
-      store.addUnit({ name: form.value.name, moduleId: form.value.moduleId, softwareId, requirementId: form.value.unitRequirementId || undefined })
+      store.addUnit({ name: form.value.name, moduleIds: form.value.moduleIds.length > 0 ? form.value.moduleIds : undefined, softwareId, requirementId: form.value.unitRequirementId || undefined })
     }
   }
 

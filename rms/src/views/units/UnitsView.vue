@@ -20,10 +20,20 @@
       <div class="table-surface">
           <el-table :data="units" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
             <el-table-column prop="id" label="ID" />
-            <el-table-column prop="name" label="单元名称" />
-            <el-table-column prop="moduleId" label="关联概设模块">
+            <el-table-column label="单元名称">
               <template #default="scope">
-                {{ getModuleName(scope.row.moduleId) }}
+                <div class="name-cell">
+                  <span>{{ scope.row.name }}</span>
+                  <el-tag size="small" type="info">{{ getModuleIds(scope.row).length }}个模块</el-tag>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="关联概设模块">
+              <template #default="scope">
+                <div v-if="getModuleIds(scope.row).length === 0">-</div>
+                <div v-for="modId in getModuleIds(scope.row)" :key="modId">
+                  {{ getModuleName(modId) }}
+                </div>
               </template>
             </el-table-column>
             <el-table-column label="操作">
@@ -36,7 +46,7 @@
       </div>
     </template>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="620px" :show-close="false">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="80px">
         <el-form-item label="ID" v-if="isEdit && form.id">
           <el-input v-model="form.id" disabled />
@@ -44,9 +54,9 @@
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
-        <el-form-item label="关联概设模块" prop="moduleId">
-          <el-select v-model="form.moduleId" placeholder="请选择模块">
-            <el-option v-for="m in modules" :key="m.id" :label="`${m.id} - ${m.name}`" :value="m.id" />
+        <el-form-item label="关联概设模块">
+          <el-select v-model="form.moduleIds" placeholder="请选择模块" multiple clearable collapse-tags>
+            <el-option v-for="m in modules" :key="m.id" :label="`${m.id} ${m.name}`" :value="m.id" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -79,7 +89,7 @@ const formRef = ref()
 const form = ref({
   id: '',
   name: '',
-  moduleId: ''
+  moduleIds: [] as string[]
 })
 
 const rules = {
@@ -89,21 +99,27 @@ const rules = {
 const dialogTitle = computed(() => isEdit.value ? '编辑单元' : '新增单元')
 
 function getModuleName(moduleId: string): string {
-  if (!moduleId) return '-'
   const mod = modules.value.find(m => m.id === moduleId)
-  return mod ? `${mod.id} ${mod.name}` : '-'
+  return mod ? `${mod.id} ${mod.name}` : moduleId
+}
+
+function getModuleIds(row: any): string[] {
+  const ids = row.moduleIds || data.value.traces.unitModule
+    .filter(t => t.sourceId === row.id)
+    .map(t => t.targetId)
+  return ids.sort()
 }
 
 function showAddDialog() {
   isEdit.value = false
-  form.value = { id: '', name: '', moduleId: '' }
+  form.value = { id: '', name: '', moduleIds: [] }
   dialogVisible.value = true
 }
 
 function editItem(row: any) {
   isEdit.value = true
   editingId.value = row.id
-  form.value = { id: row.id, name: row.name, moduleId: row.moduleId || '' }
+  form.value = { id: row.id, name: row.name, moduleIds: [...getModuleIds(row)] }
   dialogVisible.value = true
 }
 
@@ -112,9 +128,9 @@ async function handleSubmit() {
   await formRef.value.validate()
 
   if (isEdit.value) {
-    store.updateUnit(editingId.value, { name: form.value.name, moduleId: form.value.moduleId })
+    store.updateUnit(editingId.value, { name: form.value.name, moduleIds: form.value.moduleIds.length > 0 ? form.value.moduleIds : undefined })
   } else {
-    store.addUnit({ name: form.value.name, moduleId: form.value.moduleId, softwareId: data.value.currentSoftwareId! })
+    store.addUnit({ name: form.value.name, moduleIds: form.value.moduleIds.length > 0 ? form.value.moduleIds : undefined, softwareId: data.value.currentSoftwareId! })
   }
 
   ElMessage.success(isEdit.value ? '更新成功' : '添加成功')

@@ -80,8 +80,8 @@ export function createEntityActions(
   function addRequirement(requirement: Omit<SoftwareRequirement, 'id'>) {
     const id = generateId(ID_PREFIX.REQUIREMENT)
     data.value.requirements.push({ ...requirement, id })
-    if (requirement.taskId) {
-      traceSync.syncRequirementTaskTrace(id, requirement.taskId)
+    if (requirement.taskIds && requirement.taskIds.length > 0) {
+      traceSync.syncRequirementTaskTraces(id, requirement.taskIds)
     }
     if (requirement.moduleId) {
       traceSync.syncModuleRequirementTraceByRequirement(id, requirement.moduleId)
@@ -93,8 +93,8 @@ export function createEntityActions(
     const index = data.value.requirements.findIndex(r => r.id === id)
     if (index !== -1) {
       data.value.requirements[index] = { ...data.value.requirements[index], ...requirement }
-      if (requirement.taskId !== undefined) {
-        traceSync.syncRequirementTaskTrace(id, requirement.taskId)
+      if (requirement.taskIds !== undefined) {
+        traceSync.syncRequirementTaskTraces(id, requirement.taskIds)
       }
       if (requirement.moduleId !== undefined) {
         traceSync.syncModuleRequirementTraceByRequirement(id, requirement.moduleId)
@@ -115,8 +115,8 @@ export function createEntityActions(
   function addModule(module: Omit<DesignModule, 'id'>) {
     const id = generateId(ID_PREFIX.MODULE)
     data.value.modules.push({ ...module, id })
-    if (module.requirementId) {
-      traceSync.syncModuleRequirementTrace(id, module.requirementId)
+    if (module.requirementIds && module.requirementIds.length > 0) {
+      traceSync.syncModuleRequirementTraces(id, module.requirementIds)
     }
     return id
   }
@@ -125,8 +125,8 @@ export function createEntityActions(
     const index = data.value.modules.findIndex(m => m.id === id)
     if (index !== -1) {
       data.value.modules[index] = { ...data.value.modules[index], ...module }
-      if (module.requirementId !== undefined) {
-        traceSync.syncModuleRequirementTrace(id, module.requirementId)
+      if (module.requirementIds !== undefined) {
+        traceSync.syncModuleRequirementTraces(id, module.requirementIds)
       }
     }
   }
@@ -144,8 +144,8 @@ export function createEntityActions(
   function addUnit(unit: Omit<DesignUnit, 'id'>) {
     const id = generateId(ID_PREFIX.UNIT)
     data.value.units.push({ ...unit, id })
-    if (unit.moduleId) {
-      traceSync.syncUnitModuleTrace(id, unit.moduleId)
+    if (unit.moduleIds && unit.moduleIds.length > 0) {
+      traceSync.syncUnitModuleTraces(id, unit.moduleIds)
     }
     if (unit.requirementId) {
       traceSync.syncUnitRequirementTrace(id, unit.requirementId)
@@ -157,8 +157,8 @@ export function createEntityActions(
     const index = data.value.units.findIndex(u => u.id === id)
     if (index !== -1) {
       data.value.units[index] = { ...data.value.units[index], ...unit }
-      if (unit.moduleId !== undefined) {
-        traceSync.syncUnitModuleTrace(id, unit.moduleId)
+      if (unit.moduleIds !== undefined) {
+        traceSync.syncUnitModuleTraces(id, unit.moduleIds)
       }
       if (unit.requirementId !== undefined) {
         traceSync.syncUnitRequirementTrace(id, unit.requirementId)
@@ -236,8 +236,8 @@ export function createEntityActions(
   function addIntegrationTest(test: Omit<IntegrationTest, 'id'>) {
     const id = generateId(ID_PREFIX.INTEGRATION_TEST)
     data.value.integrationTests.push({ ...test, id })
-    if (test.moduleId) {
-      traceSync.syncModuleIntegrationTestTrace(id, test.moduleId)
+    if (test.moduleIds && test.moduleIds.length > 0) {
+      traceSync.syncModuleIntegrationTestTraces(id, test.moduleIds)
     }
     return id
   }
@@ -246,8 +246,8 @@ export function createEntityActions(
     const index = data.value.integrationTests.findIndex(t => t.id === id)
     if (index !== -1) {
       data.value.integrationTests[index] = { ...data.value.integrationTests[index], ...test }
-      if (test.moduleId !== undefined) {
-        traceSync.syncModuleIntegrationTestTrace(id, test.moduleId)
+      if (test.moduleIds !== undefined) {
+        traceSync.syncModuleIntegrationTestTraces(id, test.moduleIds)
       }
     }
   }

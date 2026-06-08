@@ -20,7 +20,14 @@
       <div class="table-surface">
           <el-table :data="tests" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
             <el-table-column prop="id" label="ID" />
-            <el-table-column prop="name" label="测试用例名称" />
+            <el-table-column label="测试用例名称">
+              <template #default="scope">
+                <div class="name-cell">
+                  <span>{{ scope.row.name }}</span>
+                  <el-tag size="small" type="info">{{ scope.row.codeUnitId ? 1 : 0 }}个代码单元</el-tag>
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column label="关联代码单元">
               <template #default="scope">
                 {{ getCodeUnitLabel(scope.row.codeUnitId) }}
@@ -36,7 +43,7 @@
       </div>
     </template>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px" :show-close="false">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
         <el-form-item label="ID" v-if="isEdit && form.id">
           <el-input v-model="form.id" disabled />
@@ -49,7 +56,7 @@
             <el-option
               v-for="codeUnit in codeUnits"
               :key="codeUnit.id"
-              :label="`${codeUnit.id} - ${codeUnit.name}`"
+              :label="`${codeUnit.id} ${codeUnit.name}`"
               :value="codeUnit.id"
             />
           </el-select>
@@ -113,7 +120,7 @@ function editItem(row: any) {
 function getCodeUnitLabel(codeUnitId?: string) {
   if (!codeUnitId) return '-'
   const codeUnit = codeUnits.value.find(item => item.id === codeUnitId)
-  return codeUnit ? `${codeUnit.id} - ${codeUnit.name}` : '-'
+  return codeUnit ? `${codeUnit.id} ${codeUnit.name}` : '-'
 }
 
 async function handleSubmit() {

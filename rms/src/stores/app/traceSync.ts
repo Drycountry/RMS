@@ -54,46 +54,35 @@ export function createTraceSync(data: AppStoreDataRef) {
     )
   }
 
-  function syncModuleRequirementTraceByRequirement(requirementId: string, moduleId: string | undefined) {
+  function syncModuleRequirementTraceByRequirement(requirementId: string, moduleIds: string[]) {
     const existingTraces = data.value.traces.moduleRequirement.filter(t => t.targetId === requirementId)
-    if (moduleId) {
-      if (existingTraces.length === 0) {
-        data.value.traces.moduleRequirement.push({
-          sourceId: moduleId,
-          targetId: requirementId
-        })
-      } else if (existingTraces[0].sourceId !== moduleId) {
-        const idx = data.value.traces.moduleRequirement.indexOf(existingTraces[0])
+    for (const trace of existingTraces) {
+      if (!moduleIds.includes(trace.sourceId)) {
+        const idx = data.value.traces.moduleRequirement.indexOf(trace)
         if (idx !== -1) data.value.traces.moduleRequirement.splice(idx, 1)
-        data.value.traces.moduleRequirement.push({
-          sourceId: moduleId,
-          targetId: requirementId
-        })
       }
-    } else {
-      existingTraces.forEach(t => {
-        const idx = data.value.traces.moduleRequirement.indexOf(t)
-        if (idx !== -1) data.value.traces.moduleRequirement.splice(idx, 1)
-      })
+    }
+    for (const moduleId of moduleIds) {
+      if (!data.value.traces.moduleRequirement.some(t => t.sourceId === moduleId && t.targetId === requirementId)) {
+        data.value.traces.moduleRequirement.push({ sourceId: moduleId, targetId: requirementId })
+      }
     }
   }
 
-  function syncRequirementTaskTrace(requirementId: string, taskId: string | undefined) {
+  function syncRequirementTaskTraces(requirementId: string, taskIds: string[]) {
+    // Remove existing traces for this requirement that are no longer in the list
     const existingTraces = data.value.traces.requirementTask.filter(t => t.sourceId === requirementId)
-    if (taskId) {
-      if (existingTraces.length === 0) {
-        data.value.traces.requirementTask.push({
-          sourceId: requirementId,
-          targetId: taskId
-        })
-      } else if (existingTraces[0].targetId !== taskId) {
-        existingTraces[0].targetId = taskId
-      }
-    } else {
-      existingTraces.forEach(t => {
-        const idx = data.value.traces.requirementTask.indexOf(t)
+    for (const trace of existingTraces) {
+      if (!taskIds.includes(trace.targetId)) {
+        const idx = data.value.traces.requirementTask.indexOf(trace)
         if (idx !== -1) data.value.traces.requirementTask.splice(idx, 1)
-      })
+      }
+    }
+    // Add new traces
+    for (const taskId of taskIds) {
+      if (!data.value.traces.requirementTask.some(t => t.sourceId === requirementId && t.targetId === taskId)) {
+        data.value.traces.requirementTask.push({ sourceId: requirementId, targetId: taskId })
+      }
     }
   }
 
@@ -102,29 +91,25 @@ export function createTraceSync(data: AppStoreDataRef) {
     const index = data.value.requirements.findIndex(r => r.id === requirementId)
     if (index !== -1) {
       if (traces.length > 0) {
-        data.value.requirements[index].taskId = traces[0].targetId
+        data.value.requirements[index].taskIds = traces.map(t => t.targetId)
       } else {
-        delete data.value.requirements[index].taskId
+        delete data.value.requirements[index].taskIds
       }
     }
   }
 
-  function syncModuleRequirementTrace(moduleId: string, requirementId: string | undefined) {
+  function syncModuleRequirementTraces(moduleId: string, requirementIds: string[]) {
     const existingTraces = data.value.traces.moduleRequirement.filter(t => t.sourceId === moduleId)
-    if (requirementId) {
-      if (existingTraces.length === 0) {
-        data.value.traces.moduleRequirement.push({
-          sourceId: moduleId,
-          targetId: requirementId
-        })
-      } else if (existingTraces[0].targetId !== requirementId) {
-        existingTraces[0].targetId = requirementId
-      }
-    } else {
-      existingTraces.forEach(t => {
-        const idx = data.value.traces.moduleRequirement.indexOf(t)
+    for (const trace of existingTraces) {
+      if (!requirementIds.includes(trace.targetId)) {
+        const idx = data.value.traces.moduleRequirement.indexOf(trace)
         if (idx !== -1) data.value.traces.moduleRequirement.splice(idx, 1)
-      })
+      }
+    }
+    for (const requirementId of requirementIds) {
+      if (!data.value.traces.moduleRequirement.some(t => t.sourceId === moduleId && t.targetId === requirementId)) {
+        data.value.traces.moduleRequirement.push({ sourceId: moduleId, targetId: requirementId })
+      }
     }
   }
 
@@ -133,29 +118,25 @@ export function createTraceSync(data: AppStoreDataRef) {
     const index = data.value.modules.findIndex(m => m.id === moduleId)
     if (index !== -1) {
       if (traces.length > 0) {
-        data.value.modules[index].requirementId = traces[0].targetId
+        data.value.modules[index].requirementIds = traces.map(t => t.targetId)
       } else {
-        delete data.value.modules[index].requirementId
+        delete data.value.modules[index].requirementIds
       }
     }
   }
 
-  function syncUnitModuleTrace(unitId: string, moduleId: string | undefined) {
+  function syncUnitModuleTraces(unitId: string, moduleIds: string[]) {
     const existingTraces = data.value.traces.unitModule.filter(t => t.sourceId === unitId)
-    if (moduleId) {
-      if (existingTraces.length === 0) {
-        data.value.traces.unitModule.push({
-          sourceId: unitId,
-          targetId: moduleId
-        })
-      } else if (existingTraces[0].targetId !== moduleId) {
-        existingTraces[0].targetId = moduleId
-      }
-    } else {
-      existingTraces.forEach(t => {
-        const idx = data.value.traces.unitModule.indexOf(t)
+    for (const trace of existingTraces) {
+      if (!moduleIds.includes(trace.targetId)) {
+        const idx = data.value.traces.unitModule.indexOf(trace)
         if (idx !== -1) data.value.traces.unitModule.splice(idx, 1)
-      })
+      }
+    }
+    for (const moduleId of moduleIds) {
+      if (!data.value.traces.unitModule.some(t => t.sourceId === unitId && t.targetId === moduleId)) {
+        data.value.traces.unitModule.push({ sourceId: unitId, targetId: moduleId })
+      }
     }
   }
 
@@ -164,9 +145,9 @@ export function createTraceSync(data: AppStoreDataRef) {
     const index = data.value.units.findIndex(u => u.id === unitId)
     if (index !== -1) {
       if (traces.length > 0) {
-        data.value.units[index].moduleId = traces[0].targetId
+        data.value.units[index].moduleIds = traces.map(t => t.targetId)
       } else {
-        data.value.units[index].moduleId = ''
+        delete data.value.units[index].moduleIds
       }
     }
   }
@@ -225,10 +206,9 @@ export function createTraceSync(data: AppStoreDataRef) {
     const traces = data.value.traces.codeUnit.filter(t => t.sourceId === codeUnitId)
     const index = data.value.codeUnits.findIndex(c => c.id === codeUnitId)
     if (index !== -1) {
-      if (traces.length > 0) {
-        data.value.codeUnits[index].designUnitId = traces[0].targetId
-      } else {
-        data.value.codeUnits[index].designUnitId = ''
+      data.value.codeUnits[index] = {
+        ...data.value.codeUnits[index],
+        designUnitId: traces.length > 0 ? traces[0].targetId : ''
       }
     }
   }
@@ -260,18 +240,18 @@ export function createTraceSync(data: AppStoreDataRef) {
     }
   }
 
-  function syncModuleIntegrationTestTrace(testId: string, moduleId: string | undefined) {
+  function syncModuleIntegrationTestTraces(testId: string, moduleIds: string[]) {
     const existingTraces = data.value.traces.moduleIntegrationTest.filter(t => t.targetId === testId)
-    existingTraces.forEach(t => {
-      const idx = data.value.traces.moduleIntegrationTest.indexOf(t)
-      if (idx !== -1) data.value.traces.moduleIntegrationTest.splice(idx, 1)
-    })
-
-    if (moduleId) {
-      data.value.traces.moduleIntegrationTest.push({
-        sourceId: moduleId,
-        targetId: testId
-      })
+    for (const trace of existingTraces) {
+      if (!moduleIds.includes(trace.sourceId)) {
+        const idx = data.value.traces.moduleIntegrationTest.indexOf(trace)
+        if (idx !== -1) data.value.traces.moduleIntegrationTest.splice(idx, 1)
+      }
+    }
+    for (const moduleId of moduleIds) {
+      if (!data.value.traces.moduleIntegrationTest.some(t => t.sourceId === moduleId && t.targetId === testId)) {
+        data.value.traces.moduleIntegrationTest.push({ sourceId: moduleId, targetId: testId })
+      }
     }
   }
 
@@ -280,9 +260,9 @@ export function createTraceSync(data: AppStoreDataRef) {
     const index = data.value.integrationTests.findIndex(t => t.id === testId)
     if (index !== -1) {
       if (traces.length > 0) {
-        data.value.integrationTests[index].moduleId = traces[0].sourceId
+        data.value.integrationTests[index].moduleIds = traces.map(t => t.sourceId)
       } else {
-        delete data.value.integrationTests[index].moduleId
+        delete data.value.integrationTests[index].moduleIds
       }
     }
   }
@@ -342,7 +322,7 @@ export function createTraceSync(data: AppStoreDataRef) {
   }
 
   function storeRequirementModuleLink(requirementId: string, moduleId: string) {
-    syncModuleRequirementTraceByRequirement(requirementId, moduleId)
+    syncModuleRequirementTraceByRequirement(requirementId, [moduleId])
     const requirementIndex = data.value.requirements.findIndex(requirement => requirement.id === requirementId)
     if (requirementIndex !== -1) {
       data.value.requirements[requirementIndex].moduleId = moduleId
@@ -353,23 +333,23 @@ export function createTraceSync(data: AppStoreDataRef) {
     normalizeTraceDirections()
 
     for (const requirement of data.value.requirements) {
-      if (requirement.taskId) {
-        syncRequirementTaskTrace(requirement.id, requirement.taskId)
+      if (requirement.taskIds && requirement.taskIds.length > 0) {
+        syncRequirementTaskTraces(requirement.id, requirement.taskIds)
       }
       if (requirement.moduleId) {
-        syncModuleRequirementTraceByRequirement(requirement.id, requirement.moduleId)
+        syncModuleRequirementTraceByRequirement(requirement.id, [requirement.moduleId])
       }
     }
 
     for (const module of data.value.modules) {
-      if (module.requirementId) {
-        syncModuleRequirementTrace(module.id, module.requirementId)
+      if (module.requirementIds && module.requirementIds.length > 0) {
+        syncModuleRequirementTraces(module.id, module.requirementIds)
       }
     }
 
     for (const unit of data.value.units) {
-      if (unit.moduleId) {
-        syncUnitModuleTrace(unit.id, unit.moduleId)
+      if (unit.moduleIds && unit.moduleIds.length > 0) {
+        syncUnitModuleTraces(unit.id, unit.moduleIds)
       }
       if (unit.requirementId) {
         syncUnitRequirementTrace(unit.id, unit.requirementId)
@@ -389,14 +369,8 @@ export function createTraceSync(data: AppStoreDataRef) {
     }
 
     for (const integrationTest of data.value.integrationTests) {
-      const linkedModuleId =
-        integrationTest.moduleId ??
-        (integrationTest as IntegrationTest & { unitId?: string }).unitId ??
-        data.value.units.find(unit => unit.id === (integrationTest as IntegrationTest & { unitId?: string }).unitId)?.moduleId
-      if (linkedModuleId) {
-        integrationTest.moduleId = linkedModuleId
-        delete (integrationTest as IntegrationTest & { unitId?: string }).unitId
-        syncModuleIntegrationTestTrace(integrationTest.id, linkedModuleId)
+      if (integrationTest.moduleIds && integrationTest.moduleIds.length > 0) {
+        syncModuleIntegrationTestTraces(integrationTest.id, integrationTest.moduleIds)
       }
     }
 
@@ -442,11 +416,11 @@ export function createTraceSync(data: AppStoreDataRef) {
 
   return {
     syncModuleRequirementTraceByRequirement,
-    syncRequirementTaskTrace,
+    syncRequirementTaskTraces,
     syncRequirementFromTraces,
-    syncModuleRequirementTrace,
+    syncModuleRequirementTraces,
     syncModuleFromTraces,
-    syncUnitModuleTrace,
+    syncUnitModuleTraces,
     syncUnitFromTraces,
     syncUnitRequirementTrace,
     syncUnitRequirementFromTraces,
@@ -454,7 +428,7 @@ export function createTraceSync(data: AppStoreDataRef) {
     syncCodeUnitFromTraces,
     syncCodeUnitTestTrace,
     syncUnitTestFromTraces,
-    syncModuleIntegrationTestTrace,
+    syncModuleIntegrationTestTraces,
     syncIntegrationTestFromTraces,
     syncRequirementConfigTestTrace,
     syncConfigTestFromTraces,

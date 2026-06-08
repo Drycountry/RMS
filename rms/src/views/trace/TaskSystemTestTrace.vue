@@ -5,7 +5,7 @@
     empty-message="请先选择软件"
     source-label="任务ID"
     target-label="任务名称"
-    source-count-label="个测试"
+    source-count-label="个系统测试用例"
     :source-items="tasks"
     :target-items="systemTests"
     :traces="traces"
@@ -13,6 +13,8 @@
     source-name-key="taskName"
     source-missing-text="未追溯任务"
     target-missing-text="未追溯系统测试用例"
+    target-id-prefix="STU-"
+    target-count-label="个任务"
     @toggle="toggleTrace"
   />
 </template>

@@ -20,10 +20,20 @@
       <div class="table-surface">
           <el-table :data="tests" table-layout="auto" :fit="false" border style="width: max-content; min-width: 100%">
             <el-table-column prop="id" label="ID" />
-            <el-table-column prop="name" label="测试用例名称" />
+            <el-table-column label="测试用例名称">
+              <template #default="scope">
+                <div class="name-cell">
+                  <span>{{ scope.row.name }}</span>
+                  <el-tag size="small" type="info">{{ getModuleIds(scope.row).length }}个模块</el-tag>
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column label="关联概设模块">
               <template #default="scope">
-                {{ getModuleLabel(scope.row.moduleId) }}
+                <div v-if="getModuleIds(scope.row).length === 0">-</div>
+                <div v-for="modId in getModuleIds(scope.row)" :key="modId">
+                  {{ getModuleLabel(modId) }}
+                </div>
               </template>
             </el-table-column>
             <el-table-column label="操作">
@@ -36,7 +46,7 @@
       </div>
     </template>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="620px" :show-close="false">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
         <el-form-item label="ID" v-if="isEdit && form.id">
           <el-input v-model="form.id" disabled />
@@ -45,11 +55,11 @@
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
         <el-form-item label="关联概设模块">
-          <el-select v-model="form.moduleId" placeholder="请选择概设模块" clearable>
+          <el-select v-model="form.moduleIds" placeholder="请选择概设模块" multiple clearable collapse-tags>
             <el-option
               v-for="module in modules"
               :key="module.id"
-              :label="`${module.id} - ${module.name}`"
+              :label="`${module.id} ${module.name}`"
               :value="module.id"
             />
           </el-select>
@@ -84,7 +94,7 @@ const formRef = ref()
 const form = ref({
   id: '',
   name: '',
-  moduleId: ''
+  moduleIds: [] as string[]
 })
 
 const rules = {
@@ -95,7 +105,7 @@ const dialogTitle = computed(() => isEdit.value ? '编辑测试用例' : '新增
 
 function showAddDialog() {
   isEdit.value = false
-  form.value = { id: '', name: '', moduleId: '' }
+  form.value = { id: '', name: '', moduleIds: [] }
   dialogVisible.value = true
 }
 
@@ -105,15 +115,21 @@ function editItem(row: any) {
   form.value = {
     id: row.id,
     name: row.name,
-    moduleId: row.moduleId || ''
+    moduleIds: [...getModuleIds(row)]
   }
   dialogVisible.value = true
 }
 
-function getModuleLabel(moduleId?: string) {
-  if (!moduleId) return '-'
+function getModuleIds(row: any): string[] {
+  const ids = row.moduleIds || data.value.traces.moduleIntegrationTest
+    .filter(t => t.targetId === row.id)
+    .map(t => t.sourceId)
+  return ids.sort()
+}
+
+function getModuleLabel(moduleId: string) {
   const module = modules.value.find(item => item.id === moduleId)
-  return module ? `${module.id} - ${module.name}` : '-'
+  return module ? `${module.id} ${module.name}` : moduleId
 }
 
 async function handleSubmit() {
@@ -122,7 +138,7 @@ async function handleSubmit() {
 
   const payload = {
     name: form.value.name,
-    moduleId: form.value.moduleId || undefined
+    moduleIds: form.value.moduleIds.length > 0 ? form.value.moduleIds : undefined
   }
 
   if (isEdit.value) {

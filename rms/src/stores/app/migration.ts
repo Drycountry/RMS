@@ -96,7 +96,7 @@ export function createMigrationActions(
       const newId = actions.addRequirement({
         name: req.name,
         softwareId: targetSoftwareId,
-        taskId: remapId(req.taskId)
+        taskIds: req.taskIds?.map(id => remapId(id)).filter((id): id is string => !!id)
       })
       idMapping[req.id] = newId
     }
@@ -105,7 +105,7 @@ export function createMigrationActions(
       const newId = actions.addModule({
         name: mod.name,
         softwareId: targetSoftwareId,
-        requirementId: remapId(mod.requirementId)
+        requirementIds: mod.requirementIds?.map(id => remapId(id)).filter((id): id is string => !!id)
       })
       idMapping[mod.id] = newId
     }
@@ -120,7 +120,7 @@ export function createMigrationActions(
     for (const unit of softwareData.units) {
       const newId = actions.addUnit({
         name: unit.name,
-        moduleId: remapId(unit.moduleId) || '',
+        moduleIds: unit.moduleIds?.map(id => remapId(id)).filter((id): id is string => !!id) || [],
         softwareId: targetSoftwareId,
         requirementId: remapId(unit.requirementId)
       })
@@ -149,7 +149,7 @@ export function createMigrationActions(
       const newId = actions.addIntegrationTest({
         name: test.name,
         softwareId: targetSoftwareId,
-        moduleId: remapId(test.moduleId)
+        moduleIds: test.moduleIds?.map(id => remapId(id)).filter((id): id is string => !!id)
       })
       idMapping[test.id] = newId
     }

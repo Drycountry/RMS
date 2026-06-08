@@ -26,10 +26,22 @@
               {{ getDisplayRequirementId(scope.row.id) }}
             </template>
           </el-table-column>
-          <el-table-column prop="name" label="需求名称" />
+          <el-table-column label="需求名称">
+            <template #default="scope">
+              <div class="name-cell">
+                <span :class="{ 'untraced-name': getTaskIds(scope.row).length === 0 }">
+                  {{ scope.row.name }}
+                </span>
+                <el-tag size="small" type="info">{{ getTaskIds(scope.row).length }}个任务</el-tag>
+              </div>
+            </template>
+          </el-table-column>
           <el-table-column label="关联任务">
             <template #default="scope">
-              <span>{{ getTaskName(scope.row.taskId) }}</span>
+              <div v-if="getTaskIds(scope.row).length === 0">-</div>
+              <div v-for="taskId in getTaskIds(scope.row)" :key="taskId">
+                {{ getTaskName(taskId) }}
+              </div>
             </template>
           </el-table-column>
           <el-table-column label="操作">
@@ -44,7 +56,8 @@
     <el-dialog
       v-model="dialogVisible"
       :title="isEdit ? '编辑需求' : '新增需求'"
-      width="500px"
+      width="620px"
+      :show-close="false"
     >
       <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
         <el-form-item label="需求ID" v-if="isEdit">
@@ -54,8 +67,8 @@
           <el-input v-model="form.name" placeholder="请输入需求名称" />
         </el-form-item>
         <el-form-item label="关联任务">
-          <el-select v-model="form.taskId" placeholder="请选择任务" clearable>
-            <el-option v-for="t in tasks" :key="t.id" :label="`${getDisplayTaskId(t.id)} - ${t.name}`" :value="t.id" />
+          <el-select v-model="form.taskIds" placeholder="请选择任务" multiple clearable collapse-tags>
+            <el-option v-for="t in tasks" :key="t.id" :label="`${getDisplayTaskId(t.id)} ${t.name}`" :value="t.id" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -94,30 +107,36 @@ const formRef = ref()
 const form = ref({
   id: '',
   name: '',
-  taskId: ''
+  taskIds: [] as string[]
 })
 
 const rules = {
   name: [{ required: true, message: '请输入需求名称', trigger: 'blur' }]
 }
 
+function getTaskIds(row: SoftwareRequirement): string[] {
+  const ids = row.taskIds || data.value.traces.requirementTask
+    .filter(t => t.sourceId === row.id)
+    .map(t => t.targetId)
+  return ids.sort()
+}
+
 function handleAdd() {
   isEdit.value = false
-  form.value = { id: '', name: '', taskId: '' }
+  form.value = { id: '', name: '', taskIds: [] }
   dialogVisible.value = true
 }
 
 function handleEdit(row: SoftwareRequirement) {
   isEdit.value = true
   editingId.value = row.id
-  form.value = { id: row.id, name: row.name, taskId: row.taskId || '' }
+  form.value = { id: row.id, name: row.name, taskIds: [...getTaskIds(row)] }
   dialogVisible.value = true
 }
 
-function getTaskName(taskId?: string): string {
-  if (!taskId) return '-'
+function getTaskName(taskId: string): string {
   const task = tasks.value.find(t => t.id === taskId)
-  return task ? `${getDisplayTaskId(task.id)} ${task.name}` : '-'
+  return task ? `${getDisplayTaskId(task.id)} ${task.name}` : taskId
 }
 
 function getDisplayTaskId(taskId: string): string {
@@ -133,12 +152,12 @@ async function handleSubmit() {
   await formRef.value.validate()
 
   if (isEdit.value) {
-    store.updateRequirement(editingId.value, { name: form.value.name, taskId: form.value.taskId || undefined })
+    store.updateRequirement(editingId.value, { name: form.value.name, taskIds: form.value.taskIds.length > 0 ? form.value.taskIds : undefined })
     ElMessage.success('更新成功')
   } else {
     store.addRequirement({
       name: form.value.name,
-      taskId: form.value.taskId || undefined,
+      taskIds: form.value.taskIds.length > 0 ? form.value.taskIds : undefined,
       softwareId: data.value.currentSoftwareId!
     })
     ElMessage.success('添加成功')
@@ -157,6 +176,12 @@ function handleDelete(row: SoftwareRequirement) {
   }).catch(() => {})
 }
 </script>
+
+<style scoped>
+.untraced-name {
+  color: red;
+}
+</style>
 
 <style scoped>
 </style>

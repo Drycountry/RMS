@@ -5,7 +5,7 @@
     empty-message="请先选择软件"
     source-label="模块ID"
     target-label="模块名称"
-    source-count-label="个需求"
+    source-count-label="个概设模块"
     :source-items="modules"
     :target-items="requirements"
     :traces="traces"
@@ -13,6 +13,8 @@
     source-name-key="moduleName"
     source-missing-text="未追溯需求"
     target-missing-text="未追溯概设模块"
+    target-id-prefix="RQ-"
+    target-count-label="个模块"
     @toggle="toggleTrace"
   />
 </template>
