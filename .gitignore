@@ -20,5 +20,33 @@ Thumbs.db
 coverage/
 
 # Local environment files (may contain secrets)
+.env
 .env.local
 .env.*.local
+
+# Runtime user data
+user_data/
+
+# Editor temp / backup files
+*.swp
+*.swo
+*~
+*.bak
+*.tmp
+
+# npm pack artifacts
+*.tgz
+*.tar.gz
+
+# IDE
+.vscode/
+.idea/
+
+# ESLint cache
+.eslintcache
+
+# Git merge conflict backups
+*.orig
+
+# Rotated log files
+*.log.*
